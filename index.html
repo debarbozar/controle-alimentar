@@ -448,18 +448,35 @@
 
         <div class="card rounded-lg p-5">
           <div class="flex items-baseline justify-between gap-2">
-            <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Supabase (opcional)</h3>
-            <button id="btn-supa-sql" type="button" class="text-[11px] text-[#9c988f] underline-offset-4 hover:text-[#f2f0ea] hover:underline">Ver SQL da tabela</button>
+            <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Supabase + Auth (RLS)</h3>
+            <button id="btn-supa-sql" type="button" class="text-[11px] text-[#9c988f] underline-offset-4 hover:text-[#f2f0ea] hover:underline">Ver SQL + Policies</button>
           </div>
           <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input id="supa-url" type="url" placeholder="https://SEU-PROJETO.supabase.co" class="rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-[11px] text-[#f2f0ea] placeholder-[#615f58] outline-none focus:border-[#78746c]" />
             <input id="supa-key" type="password" placeholder="Anon Public Key" class="rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-[11px] text-[#f2f0ea] placeholder-[#615f58] outline-none focus:border-[#78746c]" />
           </div>
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <button id="btn-supa-save" type="button" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 text-xs text-[#f2f0ea] hover:border-[#9f8bb5]">Salvar</button>
-            <button id="btn-supa-push" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#a09c93] hover:text-white">Enviar hoje</button>
-            <button id="btn-supa-pull" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#a09c93] hover:text-white">Baixar histórico</button>
-            <span id="supa-status" class="ml-auto font-mono text-[10px] text-[#78746c]">Não configurado</span>
+
+          <div id="supa-auth-logged-out" class="mt-3 space-y-2 border-t border-[#262622] pt-3">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input id="supa-email" type="email" placeholder="seu@email.com" autocomplete="email" class="rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 text-xs text-[#f2f0ea] placeholder-[#615f58] outline-none focus:border-[#78746c]" />
+              <input id="supa-password" type="password" placeholder="Senha" autocomplete="current-password" class="rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 text-xs text-[#f2f0ea] placeholder-[#615f58] outline-none focus:border-[#78746c]" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-supa-login" type="button" class="rounded-md bg-[#f2f0ea] px-3 py-1.5 text-xs font-medium text-[#111110] hover:bg-white">Entrar</button>
+              <button id="btn-supa-signup" type="button" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 text-xs text-[#d9d5cc] hover:border-[#6e6b62]">Criar conta</button>
+              <button id="btn-supa-save" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#9c988f] hover:text-white">Salvar URL/Key</button>
+            </div>
+          </div>
+
+          <div id="supa-auth-logged-in" class="mt-3 hidden flex-wrap items-center gap-2 border-t border-[#262622] pt-3">
+            <span id="supa-user-email" class="text-xs text-[#739e7a]"></span>
+            <button id="btn-supa-push" type="button" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 text-xs text-[#e6e3db] hover:border-[#739e7a]">Enviar hoje</button>
+            <button id="btn-supa-pull" type="button" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 text-xs text-[#e6e3db] hover:border-[#6c96b2]">Baixar histórico</button>
+            <button id="btn-supa-logout" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#c47b8c] hover:border-[#c47b8c]">Sair</button>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between">
+            <span id="supa-status" class="font-mono text-[10px] text-[#78746c]">Não conectado</span>
           </div>
         </div>
       </div>
@@ -701,7 +718,7 @@
         planner: JSON.parse(JSON.stringify(DEFAULT_PLANNER)),
         shopping: JSON.parse(JSON.stringify(DEFAULT_SHOPPING)),
         history: {},
-        supabase: { url: '', key: '' },
+        supabase: { url: '', key: '', accessToken: '', refreshToken: '', userEmail: '', userId: '' },
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1325,24 +1342,117 @@
       const su = document.getElementById('supa-url');
       const sk = document.getElementById('supa-key');
       const st = document.getElementById('supa-status');
+      const boxOut = document.getElementById('supa-auth-logged-out');
+      const boxIn = document.getElementById('supa-auth-logged-in');
+      const uEmail = document.getElementById('supa-user-email');
       if (su && document.activeElement !== su) su.value = state.supabase.url || '';
       if (sk && document.activeElement !== sk) sk.value = state.supabase.key || '';
-      if (st) st.textContent = (state.supabase.url && state.supabase.key) ? 'Configurado' : 'Não configurado';
+      const logged = !!(state.supabase.accessToken && state.supabase.userEmail);
+      if (boxOut) boxOut.classList.toggle('hidden', logged);
+      if (boxIn) {
+        boxIn.classList.toggle('hidden', !logged);
+        boxIn.classList.toggle('flex', logged);
+      }
+      if (uEmail) uEmail.textContent = logged ? state.supabase.userEmail : '';
+      if (st) {
+        st.textContent = logged
+          ? 'Autenticado (RLS ativo)'
+          : (state.supabase.url && state.supabase.key ? 'URL/Key salvos — faça login' : 'Não conectado');
+      }
+    }
+
+    const SUPA_SQL = `create table if not exists nutri_daily_logs (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  log_date date not null,
+  water_ml int not null default 0,
+  meals_done jsonb not null default '{}',
+  supps_done jsonb not null default '{}',
+  updated_at timestamptz not null default now(),
+  primary key (user_id, log_date)
+);
+
+alter table nutri_daily_logs enable row level security;
+
+create policy "select_own_logs" on nutri_daily_logs
+  for select using (auth.uid() = user_id);
+
+create policy "insert_own_logs" on nutri_daily_logs
+  for insert with check (auth.uid() = user_id);
+
+create policy "update_own_logs" on nutri_daily_logs
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create policy "delete_own_logs" on nutri_daily_logs
+  for delete using (auth.uid() = user_id);`;
+
+    function getSupaBase() {
+      const url = (document.getElementById('supa-url')?.value || state.supabase.url || '').trim().replace(/\/+$/, '');
+      const key = (document.getElementById('supa-key')?.value || state.supabase.key || '').trim();
+      if (!url || !key) { showToast('Informe URL e Anon Key do Supabase.'); return null; }
+      if (!url.startsWith('https://')) { showToast('A URL precisa começar com https://'); return null; }
+      return { url, key };
+    }
+
+    async function supabaseAuth(endpoint, payload) {
+      const cfg = getSupaBase();
+      if (!cfg) return null;
+      try {
+        const res = await fetch(`${cfg.url}/auth/v1/${endpoint}`, {
+          method: 'POST',
+          headers: { 'apikey': cfg.key, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error_description || data.msg || data.message || `HTTP ${res.status}`);
+        state.supabase.url = cfg.url;
+        state.supabase.key = cfg.key;
+        if (data.access_token) {
+          state.supabase.accessToken = data.access_token;
+          state.supabase.refreshToken = data.refresh_token || '';
+          state.supabase.userEmail = (data.user && data.user.email) || payload.email || '';
+          state.supabase.userId = (data.user && data.user.id) || '';
+        }
+        saveState();
+        renderHistorico();
+        return data;
+      } catch (e) {
+        showToast(e.message || 'Falha na autenticação.');
+        return null;
+      }
     }
 
     async function supabaseRequest(path, method = 'GET', body = null) {
-      const url = (state.supabase.url || '').trim().replace(/\/+$/, '');
-      const key = (state.supabase.key || '').trim();
-      if (!url || !key) { showToast('Informe URL e Anon Key do Supabase.'); return null; }
-      if (!url.startsWith('https://')) { showToast('A URL precisa começar com https://'); return null; }
+      const cfg = getSupaBase();
+      if (!cfg) return null;
+      if (!state.supabase.accessToken) {
+        showToast('Faça login primeiro.');
+        return null;
+      }
       try {
-        const headers = { 'apikey': key, 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' };
+        const headers = {
+          'apikey': cfg.key,
+          'Authorization': `Bearer ${state.supabase.accessToken}`,
+          'Content-Type': 'application/json',
+        };
         if (method === 'POST') headers['Prefer'] = 'resolution=merge-duplicates,return=representation';
-        const res = await fetch(`${url}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        const res = await fetch(`${cfg.url}/rest/v1/${path}`, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        if (res.status === 401 && state.supabase.refreshToken) {
+          const refreshed = await supabaseAuth('token?grant_type=refresh_token', { refresh_token: state.supabase.refreshToken });
+          if (refreshed && refreshed.access_token) {
+            headers['Authorization'] = `Bearer ${refreshed.access_token}`;
+            const retry = await fetch(`${cfg.url}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+            if (!retry.ok) throw new Error(`HTTP ${retry.status}`);
+            return await retry.json();
+          }
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } catch (e) {
-        showToast('Não foi possível conectar ao Supabase.');
+        showToast('Erro no Supabase (' + (e.message || 'verifique RLS') + ').');
         return null;
       }
     }
@@ -1582,23 +1692,52 @@
       });
 
       document.getElementById('btn-supa-save').addEventListener('click', () => {
-        state.supabase = {
-          url: document.getElementById('supa-url').value.trim(),
-          key: document.getElementById('supa-key').value.trim(),
-        };
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        state.supabase.url = document.getElementById('supa-url').value.trim();
+        state.supabase.key = document.getElementById('supa-key').value.trim();
+        saveState();
         renderHistorico();
-        showToast('Configuração salva.');
+        showToast('URL e Key salvas.');
+      });
+
+      document.getElementById('btn-supa-login').addEventListener('click', async () => {
+        const email = document.getElementById('supa-email').value.trim();
+        const password = document.getElementById('supa-password').value;
+        if (!email || !password) { showToast('Preencha e-mail e senha.'); return; }
+        const data = await supabaseAuth('token?grant_type=password', { email, password });
+        if (data && data.access_token) {
+          document.getElementById('supa-password').value = '';
+          showToast('Login realizado.');
+        }
+      });
+
+      document.getElementById('btn-supa-signup').addEventListener('click', async () => {
+        const email = document.getElementById('supa-email').value.trim();
+        const password = document.getElementById('supa-password').value;
+        if (!email || password.length < 6) { showToast('Use um e-mail válido e senha com 6+ caracteres.'); return; }
+        const data = await supabaseAuth('signup', { email, password });
+        if (data) {
+          showToast(data.access_token ? 'Conta criada e logada!' : 'Conta criada! Confirme o e-mail para entrar.');
+        }
+      });
+
+      document.getElementById('btn-supa-logout').addEventListener('click', () => {
+        state.supabase.accessToken = '';
+        state.supabase.refreshToken = '';
+        state.supabase.userEmail = '';
+        state.supabase.userId = '';
+        saveState();
+        renderHistorico();
+        showToast('Sessão encerrada.');
       });
 
       document.getElementById('btn-supa-push').addEventListener('click', async () => {
         syncTodayToHistory();
         const today = todayIso();
         const rec = state.history[today];
-        const res = await supabaseRequest('nutri_daily_logs?on_conflict=log_date', 'POST', {
+        const res = await supabaseRequest('nutri_daily_logs?on_conflict=user_id,log_date', 'POST', {
           log_date: today, water_ml: rec.waterMl, meals_done: rec.mealsDone, supps_done: rec.suppsDone,
         });
-        if (res) showToast('Dia enviado.');
+        if (res) showToast('Dia enviado com RLS.');
       });
 
       document.getElementById('btn-supa-pull').addEventListener('click', async () => {
@@ -1614,14 +1753,13 @@
       });
 
       document.getElementById('btn-supa-sql').addEventListener('click', () => {
-        const sql = `create table nutri_daily_logs (\n  log_date date primary key,\n  water_ml int default 0,\n  meals_done jsonb default '{}',\n  supps_done jsonb default '{}',\n  updated_at timestamptz default now()\n);\nalter table nutri_daily_logs enable row level security;`;
         openModal(
           'Supabase SQL Editor',
-          'Tabela para histórico mensal',
-          `<pre class="overflow-x-auto rounded-md border border-[#2c2c27] bg-[#141412] p-3 font-mono text-[11px] text-[#9dc4a3]">${sql}</pre>
-           <button id="copy-sql-btn" class="mt-3 w-full rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110]">Copiar SQL</button>`
+          'Tabela + Policies RLS',
+          `<pre class="max-h-64 overflow-auto rounded-md border border-[#2c2c27] bg-[#141412] p-3 font-mono text-[10px] text-[#9dc4a3]">${SUPA_SQL}</pre>
+           <button id="copy-sql-btn" class="mt-3 w-full rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110]">Copiar SQL completo</button>`
         );
-        document.getElementById('copy-sql-btn').onclick = () => copyTextSafe(sql);
+        document.getElementById('copy-sql-btn').onclick = () => copyTextSafe(SUPA_SQL);
       });
 
       document.getElementById('modal-close').addEventListener('click', closeModal);
