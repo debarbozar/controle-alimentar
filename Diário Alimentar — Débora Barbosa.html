@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diário Alimentar — Débora Barbosa</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', 'Georgia', 'serif'],
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            ink: '#111110',
+            panel: '#181816',
+            panel2: '#20201d',
+            line: '#2c2c27',
+            cream: '#f2f0ea',
+            stone2: '#a09c93',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #111110;
+      --panel: #181816;
+      --panel-2: #20201d;
+      --line: #2c2c27;
+      --cream: #f2f0ea;
+      --muted: #9c988f;
+      --c-cafe: #d97745;
+      --c-almoco: #739e7a;
+      --c-sobremesa: #c47b8c;
+      --c-lanche: #9f8bb5;
+      --c-jantar: #6c96b2;
+      --c-lab: #c2a85b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .card-soft {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+
+    .nav-scroll::-webkit-scrollbar { height: 0; width: 0; }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #151513; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #363630; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #4a4a42; }
+
+    .nav-btn {
+      border-bottom: 2px solid transparent;
+      color: #9c988f;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover { color: #e8e5dd; }
+    .tab-active {
+      color: #f2f0ea !important;
+      border-bottom-color: #f2f0ea !important;
+    }
+
+    .pill-active {
+      background: #f2f0ea !important;
+      color: #111110 !important;
+      border-color: #f2f0ea !important;
+    }
+
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#d97745]/30 selection:text-[#f2f0ea]">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-[#2c2c27] bg-[#111110]/95 backdrop-blur-sm">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-3 py-4">
+        <div>
+          <h1 class="font-serif text-xl font-normal tracking-tight text-[#f2f0ea] sm:text-2xl">
+            Diário alimentar <span class="text-[#78746c]">—</span> <span class="italic text-[#c9c5bc]">Débora Barbosa</span>
+          </h1>
+          <p class="mt-0.5 text-xs text-[#9c988f]">
+            Plano v3 · Mayara Oliveira (<span class="font-mono text-[#c9c5bc]">CRN3 41416</span> · @bruma.nutri)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs">
+          <span id="hdr-water" class="tabular hidden font-mono text-[#9c988f] sm:inline">0 / 2500 ml</span>
+          <button id="btn-roleta-top" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#1b1b18] px-3 py-1.5 text-xs text-[#e6e3db] transition hover:border-[#6e6b62]">
+            <i data-lucide="shuffle" class="h-3.5 w-3.5 text-[#c2a85b]"></i>
+            Sortear refeição
+          </button>
+        </div>
+      </div>
+
+      <!-- Underline Navigation -->
+      <nav id="main-nav" class="nav-scroll -mb-px flex gap-5 overflow-x-auto" aria-label="Navegação principal">
+        <button data-tab="cockpit" class="nav-btn tab-active shrink-0 pb-3 text-xs font-medium">Hoje</button>
+        <button data-tab="cardapio" class="nav-btn shrink-0 pb-3 text-xs font-medium">Cardápio <span class="ml-1 font-mono text-[10px] text-[#78746c]">25</span></button>
+        <button data-tab="lab" class="nav-btn shrink-0 pb-3 text-xs font-medium">Ideias extras <span class="ml-1 font-mono text-[10px] text-[#c2a85b]">10</span></button>
+        <button data-tab="planejador" class="nav-btn shrink-0 pb-3 text-xs font-medium">Semana</button>
+        <button data-tab="frutas" class="nav-btn shrink-0 pb-3 text-xs font-medium">Frutas &amp; guia</button>
+        <button data-tab="historico" class="nav-btn shrink-0 pb-3 text-xs font-medium">Histórico</button>
+        <button data-tab="compras" class="nav-btn shrink-0 pb-3 text-xs font-medium">Compras <span id="nav-buy-count" class="ml-1 font-mono text-[10px] text-[#d97745]">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 pb-20 sm:px-6">
+
+    <!-- ===================== TAB 1: HOJE (COCKPIT) ===================== -->
+    <section id="tab-cockpit" class="tab-panel fade-in space-y-10">
+
+      <!-- Top Asymmetric Overview -->
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+
+        <!-- Left: Água + Checklist -->
+        <div class="space-y-8 lg:col-span-7">
+          <!-- Water minimal tracker -->
+          <div class="card rounded-lg p-6">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-xs text-[#9c988f]">Água hoje</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span id="water-liters" class="tabular font-serif text-4xl font-normal text-[#f2f0ea]">0,0</span>
+                  <span class="text-sm text-[#78746c]">de 2,5 L</span>
+                </div>
+              </div>
+              <button id="btn-water-reset" type="button" class="text-xs text-[#78746c] underline-offset-4 transition hover:text-[#f2f0ea] hover:underline">
+                Zerar
+              </button>
+            </div>
+
+            <!-- Bar -->
+            <div class="mt-5 h-2 w-full overflow-hidden rounded-full bg-[#242420]">
+              <div id="water-bar" class="h-full rounded-full bg-[#6c96b2] transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- 10 clickable ticks (250ml each) -->
+            <div id="water-cups" class="mt-3 grid grid-cols-10 gap-1.5"></div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex gap-2">
+                <button data-add-water="250" class="water-add-btn rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 font-mono text-xs text-[#e6e3db] transition hover:border-[#6c96b2] hover:text-white">+250 ml</button>
+                <button data-add-water="500" class="water-add-btn rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 font-mono text-xs text-[#e6e3db] transition hover:border-[#739e7a] hover:text-white">+500 ml</button>
+              </div>
+              <p id="water-status-msg" class="text-xs text-[#9c988f]">Faltam 2.500 ml para a meta.</p>
+            </div>
+          </div>
+
+          <!-- Daily Meals List -->
+          <div class="card rounded-lg p-6">
+            <div class="flex items-baseline justify-between">
+              <h2 class="font-serif text-xl font-normal text-[#f2f0ea]">Refeições do dia</h2>
+              <span id="meals-done-badge" class="tabular font-mono text-xs text-[#9c988f]">0/5</span>
+            </div>
+            <div id="cockpit-meals-list" class="mt-4 divide-y divide-[#262622]"></div>
+          </div>
+        </div>
+
+        <!-- Right: Suplementos + Agora + Resumo -->
+        <div class="space-y-6 lg:col-span-5">
+          <div class="card rounded-lg p-6">
+            <h2 class="font-serif text-xl font-normal text-[#f2f0ea]">Suplementação</h2>
+            <div id="supplements-list" class="mt-4 divide-y divide-[#262622]"></div>
+          </div>
+
+          <div class="card-soft rounded-lg p-5">
+            <p id="smart-moment-hint" class="text-sm leading-relaxed text-[#d9d5cc]"></p>
+            <button id="btn-go-smart" type="button" class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#f2f0ea] underline decoration-[#5f5d55] underline-offset-4 transition hover:decoration-[#f2f0ea]">
+              Abrir opções desse horário
+              <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="card rounded-lg p-3.5">
+              <p class="text-[11px] text-[#8d8980]">Água na semana</p>
+              <p id="stat-water-days" class="tabular mt-1 font-serif text-2xl text-[#f2f0ea]">1/7</p>
+            </div>
+            <div class="card rounded-lg p-3.5">
+              <p class="text-[11px] text-[#8d8980]">Planejadas</p>
+              <p id="stat-planned-meals" class="tabular mt-1 font-serif text-2xl text-[#f2f0ea]">5/35</p>
+            </div>
+            <div class="card rounded-lg p-3.5">
+              <p class="text-[11px] text-[#8d8980]">A comprar</p>
+              <p id="stat-to-buy" class="tabular mt-1 font-serif text-2xl text-[#d97745]">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Código de cores horizontal index -->
+      <div class="border-t border-[#262622] pt-8">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-serif text-xl font-normal text-[#f2f0ea]">Índice por refeição</h2>
+          <button id="btn-roleta-cockpit" type="button" class="text-xs text-[#c2a85b] underline-offset-4 hover:underline">
+            Indecisa? Sortear uma opção
+          </button>
+        </div>
+        <div id="color-code-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+      </div>
+
+      <!-- Notas práticas -->
+      <div class="grid grid-cols-1 gap-6 border-t border-[#262622] pt-8 md:grid-cols-2">
+        <div>
+          <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Atalhos de preparo</h3>
+          <div class="mt-3 space-y-3 text-xs leading-relaxed text-[#a8a49b]">
+            <p><strong class="text-[#e8e5dd]">Frango desfiado em lote</strong> — resolve sete refeições do plano (tapioca, macarrão, sanduíche natural, crepioca, omelete, pizza de pão sírio e torta de frigideira).</p>
+            <p><strong class="text-[#e8e5dd]">Overnight adiantado</strong> — deixar 2 ou 3 potes montados à noite garante o lanche das 16h pronto na geladeira.</p>
+            <p><strong class="text-[#e8e5dd]">Hambúrguer de patinho</strong> — modele porções de 100 g e congele separadas para ir direto à grelha ou air fryer.</p>
+          </div>
+        </div>
+        <div class="border-l border-[#2c2c27] pl-0 md:pl-6">
+          <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Sobre a refeição livre</h3>
+          <p class="mt-3 text-sm leading-relaxed text-[#c9c5bc]">
+            “Refeição livre não é dia livre. Aproveite os alimentos de que gosta e continue cuidando da sua saúde — sem jejum, sem culpa e sem compensações no dia seguinte.”
+          </p>
+          <p class="mt-2 text-xs text-[#78746c]">Diretriz da aba Compras &amp; Orientações</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: CARDÁPIO ===================== -->
+    <section id="tab-cardapio" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col gap-4 border-b border-[#262622] pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-normal text-[#f2f0ea]">Cardápio da planilha</h2>
+          <p class="mt-1 text-xs text-[#9c988f]">Todas as opções originais organizadas pela cor de cada refeição.</p>
+        </div>
+        <div class="relative w-full lg:w-72">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78746c]"></i>
+          <input id="menu-search" type="text" placeholder="Buscar prato ou ingrediente..." class="w-full rounded-md border border-[#2c2c27] bg-[#181816] py-2 pl-9 pr-3 text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#78746c]" />
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div id="menu-meal-filters" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-[11px] text-[#78746c]">Perfil:</span>
+          <div id="menu-profile-filters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div id="menu-cards-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+      <div id="menu-empty" class="hidden card rounded-lg p-10 text-center text-xs text-[#9c988f]">
+        Nenhuma opção encontrada para esse filtro.
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: IDEIAS EXTRAS ===================== -->
+    <section id="tab-lab" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col gap-4 border-b border-[#262622] pb-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-normal text-[#f2f0ea]">Ideias extras de cardápio</h2>
+          <p class="mt-1 max-w-2xl text-xs leading-relaxed text-[#9c988f]">
+            Dez combinações novas usando os <span class="text-[#e6e3db]">mesmos ingredientes da sua lista de compras</span> para variar a rotina. Como não fazem parte da prescrição original, vale validar porções e trocas com a Mayara Oliveira (CRN3 41416).
+          </p>
+        </div>
+        <button id="btn-roleta-lab" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#c2a85b]/50 bg-[#1d1c16] px-3.5 py-2 text-xs font-medium text-[#e0c87d] transition hover:bg-[#27251b]">
+          <i data-lucide="shuffle" class="h-3.5 w-3.5"></i>
+          Sortear ideia
+        </button>
+      </div>
+
+      <div id="lab-meal-filters" class="flex flex-wrap gap-2"></div>
+      <div id="lab-cards-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ===================== TAB 4: SEMANA (PLANEJADOR) ===================== -->
+    <section id="tab-planejador" class="tab-panel hidden fade-in space-y-5">
+      <div class="flex flex-col gap-4 border-b border-[#262622] pb-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-normal text-[#f2f0ea]">Planejador semanal</h2>
+          <p class="mt-1 text-xs text-[#9c988f]">
+            Água ok em <span id="planner-water-count" class="tabular font-mono text-[#e6e3db]">1 / 7</span> dias ·
+            <span id="planner-meals-count" class="tabular font-mono text-[#e6e3db]">5 / 35</span> refeições preenchidas.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-mon" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#181816] px-3 py-1.5 text-xs text-[#d9d5cc] hover:border-[#6e6b62]">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            Repetir segunda
+          </button>
+          <button id="btn-clear-week" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#181816] px-3 py-1.5 text-xs text-[#c47b8c] hover:border-[#c47b8c]">
+            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+            Limpar semana
+          </button>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden rounded-lg">
+        <div class="custom-scroll overflow-x-auto">
+          <table class="w-full min-w-[900px] border-collapse text-left text-xs">
+            <thead id="planner-thead"></thead>
+            <tbody id="planner-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 5: FRUTAS & GUIA ===================== -->
+    <section id="tab-frutas" class="tab-panel hidden fade-in space-y-10">
+      <div>
+        <div class="flex flex-col gap-4 border-b border-[#262622] pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 class="font-serif text-2xl font-normal text-[#f2f0ea]">Tabela de frutas</h2>
+            <p class="mt-1 text-xs text-[#9c988f]">Equivalências para 1 porção de fruta na sobremesa ou substituições.</p>
+          </div>
+          <div class="relative w-full lg:w-64">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78746c]"></i>
+            <input id="fruit-search" type="text" placeholder="Buscar fruta..." class="w-full rounded-md border border-[#2c2c27] bg-[#181816] py-2 pl-9 pr-3 text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#78746c]" />
+          </div>
+        </div>
+
+        <div id="fruit-group-filters" class="mt-4 flex flex-wrap gap-2"></div>
+
+        <div class="custom-scroll mt-4 overflow-x-auto">
+          <table class="w-full min-w-[640px] border-collapse text-left text-xs">
+            <thead>
+              <tr class="border-b border-[#2c2c27] text-[11px] font-medium text-[#8d8980]">
+                <th class="py-3 pr-3">Grupo</th>
+                <th class="py-3 pr-3">Fruta</th>
+                <th class="py-3 pr-3">Quantidade</th>
+                <th class="py-3 pr-3">Medida caseira</th>
+                <th class="py-3">Observação</th>
+              </tr>
+            </thead>
+            <tbody id="fruit-tbody" class="divide-y divide-[#22221e]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="border-t border-[#262622] pt-8">
+        <h3 class="font-serif text-xl font-normal text-[#f2f0ea]">Orientações para refeições livres</h3>
+        <div id="guidelines-grid" class="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 6: HISTÓRICO MENSAL ===================== -->
+    <section id="tab-historico" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col gap-4 border-b border-[#262622] pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-normal text-[#f2f0ea]">Histórico mensal</h2>
+          <p class="mt-1 text-xs text-[#9c988f]">
+            O que você marca em <strong class="text-[#e6e3db]">Hoje</strong> fica salvo para <span id="hist-today-label" class="font-mono text-[#e6e3db]">—</span>.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-prev-month" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] p-1.5 text-[#a09c93] hover:text-white" aria-label="Mês anterior">
+            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+          </button>
+          <span id="hist-month-title" class="min-w-[140px] text-center font-serif text-base text-[#f2f0ea]">Dezembro 2026</span>
+          <button id="btn-next-month" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] p-1.5 text-[#a09c93] hover:text-white" aria-label="Próximo mês">
+            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="card rounded-lg p-4">
+          <p class="text-[11px] text-[#8d8980]">Dias registrados</p>
+          <p id="hist-kpi-days" class="tabular mt-1 font-serif text-2xl text-[#f2f0ea]">0</p>
+        </div>
+        <div class="card rounded-lg p-4">
+          <p class="text-[11px] text-[#8d8980]">Meta de água (2,5 L)</p>
+          <p id="hist-kpi-water" class="tabular mt-1 font-serif text-2xl text-[#6c96b2]">0</p>
+        </div>
+        <div class="card rounded-lg p-4">
+          <p class="text-[11px] text-[#8d8980]">Média de refeições</p>
+          <p id="hist-kpi-meals" class="tabular mt-1 font-serif text-2xl text-[#739e7a]">0.0/5</p>
+        </div>
+        <div class="card rounded-lg p-4">
+          <p class="text-[11px] text-[#8d8980]">Adesão média</p>
+          <p id="hist-kpi-pct" class="tabular mt-1 font-serif text-2xl text-[#c2a85b]">0%</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div class="card rounded-lg p-5 lg:col-span-5">
+          <div class="flex items-baseline justify-between">
+            <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Calendário</h3>
+            <span class="text-[11px] text-[#78746c]">Clique em um dia</span>
+          </div>
+          <div class="mt-3 grid grid-cols-7 gap-1 text-center font-mono text-[10px] text-[#6f6c64]">
+            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+          </div>
+          <div id="hist-calendar-grid" class="mt-1.5 grid grid-cols-7 gap-1.5"></div>
+          <div class="mt-4 flex flex-wrap items-center gap-3 text-[10px] text-[#8d8980]">
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#232320]"></span>Vazio</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#c2a85b]/60"></span>&lt;60%</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#6c96b2]/70"></span>60–89%</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#739e7a]"></span>≥90%</span>
+          </div>
+        </div>
+
+        <div class="card rounded-lg p-5 lg:col-span-7">
+          <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Água (L) e refeições</h3>
+          <div class="relative mt-4 h-72 w-full">
+            <canvas id="hist-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="card rounded-lg p-5">
+          <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Backup manual</h3>
+          <p class="mt-1 text-xs text-[#9c988f]">Salve uma cópia em JSON ou restaure em outro dispositivo.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-2 text-xs text-[#e6e3db] hover:border-[#739e7a]">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>
+              Exportar .json
+            </button>
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-2 text-xs text-[#e6e3db] hover:border-[#6c96b2]">
+              <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+              Importar .json
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card rounded-lg p-5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Supabase (opcional)</h3>
+            <button id="btn-supa-sql" type="button" class="text-[11px] text-[#9c988f] underline-offset-4 hover:text-[#f2f0ea] hover:underline">Ver SQL da tabela</button>
+          </div>
+          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input id="supa-url" type="url" placeholder="https://SEU-PROJETO.supabase.co" class="rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-[11px] text-[#f2f0ea] placeholder-[#615f58] outline-none focus:border-[#78746c]" />
+            <input id="supa-key" type="password" placeholder="Anon Public Key" class="rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-[11px] text-[#f2f0ea] placeholder-[#615f58] outline-none focus:border-[#78746c]" />
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button id="btn-supa-save" type="button" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 text-xs text-[#f2f0ea] hover:border-[#9f8bb5]">Salvar</button>
+            <button id="btn-supa-push" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#a09c93] hover:text-white">Enviar hoje</button>
+            <button id="btn-supa-pull" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#a09c93] hover:text-white">Baixar histórico</button>
+            <span id="supa-status" class="ml-auto font-mono text-[10px] text-[#78746c]">Não configurado</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 7: COMPRAS ===================== -->
+    <section id="tab-compras" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col gap-4 border-b border-[#262622] pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-normal text-[#f2f0ea]">Lista de compras</h2>
+          <p class="mt-1 text-xs text-[#9c988f]">Toque no status para alternar entre <span class="text-[#d97745]">Comprar</span> e <span class="text-[#739e7a]">Em estoque</span>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-shopping" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#20201d] px-3.5 py-2 text-xs text-[#f2f0ea] hover:border-[#739e7a]">
+            <i data-lucide="clipboard-copy" class="h-3.5 w-3.5"></i>
+            Copiar para WhatsApp
+          </button>
+          <button id="btn-all-buy" type="button" class="rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-2 text-xs text-[#9c988f] hover:text-white">
+            Marcar tudo Comprar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div id="shop-status-filters" class="flex flex-wrap gap-2">
+          <button data-shop-filter="all" class="shop-filter-btn pill-active rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#a09c93]">Todos</button>
+          <button data-shop-filter="Comprar" class="shop-filter-btn rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#d97745]">Comprar (<span id="cnt-buy">0</span>)</button>
+          <button data-shop-filter="Em estoque" class="shop-filter-btn rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#739e7a]">Em estoque (<span id="cnt-stock">0</span>)</button>
+        </div>
+
+        <form id="add-shop-form" class="flex gap-2">
+          <input id="new-shop-item" type="text" placeholder="Adicionar item..." class="w-44 rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#78746c] sm:w-52" />
+          <select id="new-shop-sector" class="rounded-md border border-[#2c2c27] bg-[#181816] px-2.5 py-1.5 text-xs text-[#d9d5cc] outline-none focus:border-[#78746c]">
+            <option value="Proteínas">Proteínas</option>
+            <option value="Laticínios">Laticínios</option>
+            <option value="Carboidratos">Carboidratos</option>
+            <option value="Hortifrúti">Hortifrúti</option>
+            <option value="Mercearia">Mercearia</option>
+            <option value="Extras">Extras</option>
+          </select>
+          <button type="submit" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-1.5 text-xs text-[#f2f0ea] hover:border-[#6e6b62]">Add</button>
+        </form>
+      </div>
+
+      <div id="shopping-sectors-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div id="modal-box" class="card fade-in w-full max-w-md rounded-lg p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="modal-kicker" class="text-[11px] text-[#8d8980]">Ação</p>
+          <h3 id="modal-title" class="mt-0.5 font-serif text-xl font-normal text-[#f2f0ea]">Título</h3>
+        </div>
+        <button id="modal-close" type="button" class="rounded-md p-1 text-[#78746c] hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-3 opacity-0 transition-all duration-200">
+    <div class="rounded-md border border-[#3a3a33] bg-[#1d1d1a] px-4 py-2.5 text-xs text-[#f2f0ea] shadow-xl">
+      <span id="toast-text">Salvo.</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DADOS DA PLANILHA Plano_Alimentar_Debora_Barboza-v3
+    // =========================================================================
+    const MEAL_META = {
+      'Café da Manhã': { key: 'cafe', short: 'Café', horario: 'Manhã', objetivo: 'Energia e proteína para iniciar o dia', color: '#d97745', icon: 'sunrise' },
+      'Almoço (12h)': { key: 'almoco', short: 'Almoço', horario: '12:00', objetivo: 'Refeição principal completa', color: '#739e7a', icon: 'sun' },
+      'Sobremesa': { key: 'sobremesa', short: 'Sobremesa', horario: 'Pós-almoço', objetivo: 'Doce controlado ou fruta', color: '#c47b8c', icon: 'candy' },
+      'Lanche da Tarde (16h)': { key: 'lanche', short: 'Lanche', horario: '16:00', objetivo: 'Praticidade e aporte proteico', color: '#9f8bb5', icon: 'coffee' },
+      'Jantar': { key: 'jantar', short: 'Jantar', horario: 'Noite', objetivo: 'Refeições leves, práticas ou especiais', color: '#6c96b2', icon: 'moon' },
+    };
+
+    const MEAL_ORDER = Object.keys(MEAL_META);
+
+    const MENU_ITEMS = [
+      { id: 'c1', meal: 'Café da Manhã', option: 'Opção 1', name: 'Ovos e Pão Integral', ingredients: ['Ovos mexidos: 2 unidades (100 g)', 'Pão integral: 2 fatias (50 g)', 'Tomate: à vontade', 'Café: 100 ml', 'Leite desnatado: 150 ml'], tip: 'Refeição salgada clássica e prática.', profile: 'Salgado', isNew: false },
+      { id: 'c2', meal: 'Café da Manhã', option: 'Opção 2', name: 'Panqueca de Banana', ingredients: ['Banana: 1 unidade média (80 g)', 'Ovo: 1 unidade', 'Farelo de aveia: 30 g', 'Canela: a gosto', 'Pasta de amendoim integral: 10 g OU Geleia zero: 20 g', 'Café com leite: 200 ml'], tip: 'Amassar a banana, adicionar o ovo e a aveia. Misturar e dourar em frigideira antiaderente.', profile: 'Doce', isNew: false },
+      { id: 'c3', meal: 'Café da Manhã', option: 'Opção 3', name: 'Cuscuz com Ovos', ingredients: ['Cuscuz de milho cozido: 100 g', 'Ovos: 2 unidades', 'Queijo minas frescal: 30 g', 'Café: 100 ml'], tip: 'Opção sem glúten, rápida e com boa saciedade.', profile: 'Salgado', isNew: false },
+      { id: 'c4', meal: 'Café da Manhã', option: 'Opção 4', name: 'Tapioca Recheada', ingredients: ['Goma de tapioca: 50 g', 'Frango desfiado: 80 g', 'Requeijão light: 20 g', 'Café com leite: 200 ml'], tip: 'Rechear a tapioca com o frango e o requeijão light.', profile: 'Salgado', isNew: false },
+      { id: 'a1', meal: 'Almoço (12h)', option: 'Opção 1', name: 'Prato Feito com Frango', ingredients: ['Arroz cozido: 80 g', 'Feijão: 80 g', 'Filé de frango grelhado: 150 g', 'Legumes cozidos: 150 g', 'Salada verde: à vontade', 'Azeite: 5 ml'], tip: 'Finalizar a salada ou os legumes com os 5 ml de azeite.', profile: 'Tradicional', isNew: false },
+      { id: 'a2', meal: 'Almoço (12h)', option: 'Opção 2', name: 'Carne Bovina Magra', ingredients: ['Arroz cozido: 80 g', 'Feijão: 80 g', 'Patinho ou coxão mole: 130 g', 'Legumes refogados: 150 g', 'Salada verde: à vontade'], tip: 'Preparar a carne grelhada, cozida ou moída.', profile: 'Tradicional', isNew: false },
+      { id: 'a3', meal: 'Almoço (12h)', option: 'Opção 3', name: 'Macarrão com Frango', ingredients: ['Macarrão cozido: 100 g', 'Frango desfiado: 130 g', 'Molho de tomate natural: 80 g', 'Abobrinha ou cenoura: 150 g', 'Parmesão ralado: 10 g'], tip: 'Envolver o macarrão no molho natural com frango e legumes.', profile: 'Massa', isNew: false },
+      { id: 'a4', meal: 'Almoço (12h)', option: 'Opção 4', name: 'Poke de Salmão', ingredients: ['Arroz japonês cozido: 90 g', 'Salmão grelhado: 100 g', 'Manga: 40 g | Pepino: 50 g', 'Cenoura: 40 g | Edamame: 40 g', 'Gergelim: 5 g', 'Shoyu reduzido em sódio: 10 ml'], tip: 'Montar em tigela (bowl) e finalizar com gergelim e shoyu light.', profile: 'Oriental', isNew: false },
+      { id: 'a5', meal: 'Almoço (12h)', option: 'Opção 5', name: 'Poke de Frango', ingredients: ['Arroz japonês cozido: 120 g', 'Frango grelhado em cubos: 130 g', 'Manga: 40 g | Pepino: 50 g', 'Cenoura: 40 g', 'Cream cheese: 20 g | Gergelim: 5 g'], tip: 'Montar em tigela (bowl) com o frango em cubos.', profile: 'Oriental', isNew: false },
+      { id: 's1', meal: 'Sobremesa', option: 'Única', name: 'Escolher 1 Opção', ingredients: ['1 porção de fruta (ver aba Frutas & guia)', 'OU Chocolate: 20 g', 'OU 1 bombom', 'OU Gelatina zero'], tip: 'Escolher apenas 1 das opções após o almoço.', profile: 'Doce / Fruta', isNew: false },
+      { id: 'l1', meal: 'Lanche da Tarde (16h)', option: 'Opção 1', name: 'Panqueca Proteica de Banana', ingredients: ['Ovo: 1 unidade (50 g)', 'Banana: 1 unidade pequena (80 g)', 'Whey protein: 25 g', 'Aveia: 20 g', 'Canela: a gosto'], tip: 'Amassar a banana, misturar os ingredientes e dourar em frigideira antiaderente.', profile: 'Doce / Proteico', isNew: false },
+      { id: 'l2', meal: 'Lanche da Tarde (16h)', option: 'Opção 2', name: 'Mousse Proteico de Chocolate', ingredients: ['Iogurte natural: 170 g', 'Whey protein: 20 g', 'Cacau em pó: 5 g', 'Adoçante: a gosto'], tip: 'Misturar bem e deixar na geladeira por 30 minutos.', profile: 'Doce / Gelado', isNew: false },
+      { id: 'l3', meal: 'Lanche da Tarde (16h)', option: 'Opção 3', name: 'Overnight Proteico', ingredients: ['Iogurte natural: 170 g', 'Whey protein: 20 g', 'Aveia: 30 g', 'Morangos: 80 g', 'Leite: 50 ml'], tip: 'Misturar tudo em um pote e deixar na geladeira durante a noite.', profile: 'Doce / Gelado', isNew: false },
+      { id: 'l4', meal: 'Lanche da Tarde (16h)', option: 'Opção 4', name: 'Sanduíche Natural', ingredients: ['Pão integral: 2 fatias (50 g)', 'Frango desfiado: 80 g', 'Requeijão light: 20 g', 'Alface e tomate'], tip: 'Opção prática para transportar e comer fora de casa.', profile: 'Salgado', isNew: false },
+      { id: 'l5', meal: 'Lanche da Tarde (16h)', option: 'Opção 5', name: 'Creme de Morango', ingredients: ['Iogurte natural: 170 g', 'Whey protein baunilha: 20 g', 'Morangos: 100 g', 'Chia: 10 g'], tip: 'Misturar os ingredientes e deixar gelar antes de consumir.', profile: 'Doce / Gelado', isNew: false },
+      { id: 'l6', meal: 'Lanche da Tarde (16h)', option: 'Opção 6', name: 'Bolinho Proteico de Caneca', ingredients: ['Ovo: 1 unidade | Whey protein: 20 g', 'Farinha de aveia: 20 g', 'Cacau em pó: 5 g', 'Leite: 30 ml | Fermento: 3 g'], tip: 'Misturar tudo na caneca e levar ao micro-ondas por ~1 min e 30 seg.', profile: 'Doce / Quente', isNew: false },
+      { id: 'l7', meal: 'Lanche da Tarde (16h)', option: 'Opção 7', name: 'Vitamina Proteica', ingredients: ['Leite desnatado: 200 ml', 'Banana: 80 g', 'Whey protein: 20 g', 'Pasta de amendoim: 10 g'], tip: 'Bater todos os ingredientes no liquidificador.', profile: 'Líquido', isNew: false },
+      { id: 'j1', meal: 'Jantar', option: 'Opção 1', name: 'Crepioca de Frango', ingredients: ['Ovo: 1 unidade', 'Goma de tapioca: 50 g', 'Frango desfiado: 100 g', 'Muçarela: 20 g', 'Salada verde: à vontade'], tip: 'Misturar ovo e tapioca, dourar na frigideira e rechear.', profile: 'Salgado / Rápido', isNew: false },
+      { id: 'j2', meal: 'Jantar', option: 'Opção 2', name: 'Omelete Completo', ingredients: ['Ovos: 2 unidades', 'Frango desfiado: 80 g', 'Legumes: 100 g', 'Pão integral: 2 fatias (50 g)'], tip: 'Preparar o omelete recheado e acompanhar com o pão integral.', profile: 'Salgado / Rápido', isNew: false },
+      { id: 'j3', meal: 'Jantar', option: 'Opção 3', name: 'Prato Tradicional', ingredients: ['Arroz cozido: 100 g', 'Feijão: 70 g', 'Carne bovina magra: 120 g', 'Legumes: 150 g', 'Salada verde: à vontade'], tip: 'Refeição completa para quem prefere comida de panela à noite.', profile: 'Tradicional', isNew: false },
+      { id: 'j4', meal: 'Jantar', option: 'Opção 4', name: 'Pizza de Pão Sírio', ingredients: ['Pão sírio pequeno: 1 unidade (50 g)', 'Frango desfiado: 100 g', 'Muçarela: 30 g', 'Tomate e orégano: a gosto'], tip: 'Montar a pizza e levar à air fryer até derreter o queijo.', profile: 'Lanche / Air Fryer', isNew: false },
+      { id: 'j5', meal: 'Jantar', option: 'Opção 5', name: 'Hambúrguer Artesanal', ingredients: ['Pão de hambúrguer integral: 50 g', 'Hambúrguer caseiro de patinho: 100 g', 'Muçarela: 20 g', 'Alface, tomate, cebola e mostarda', 'Batata na air fryer: 150 g'], tip: 'Grelhar o hambúrguer de patinho e assar as batatas na air fryer.', profile: 'Lanche / Air Fryer', isNew: false },
+      { id: 'j6', meal: 'Jantar', option: 'Opção 6', name: 'Jantar Japonês', ingredients: ['Sashimi de salmão: 120 g', 'Sushi ou niguiris: 4 unidades', 'Sunomono: 1 porção', 'Shoyu reduzido em sódio: até 10 ml'], tip: 'Preferir preparações sem fritura e controlar o excesso de molhos.', profile: 'Oriental', isNew: false },
+      { id: 'j7', meal: 'Jantar', option: 'Opção 7', name: 'Torta de Frango de Frigideira', ingredients: ['Ovo: 1 unidade', 'Goma de tapioca: 40 g', 'Frango desfiado: 100 g', 'Muçarela: 20 g', 'Tomate e temperos naturais'], tip: 'Misturar o ovo com a tapioca, juntar o recheio e dourar em frigideira antiaderente.', profile: 'Salgado / Rápido', isNew: false },
+    ];
+
+    const LAB_SUGGESTIONS = [
+      { id: 'n1', meal: 'Café da Manhã', option: 'Extra', name: 'Mingau Proteico de Aveia & Banana', ingredients: ['Aveia em flocos ou farelo', 'Leite desnatado', 'Banana amassada + canela', 'Whey protein (após desligar o fogo)'], tip: 'Cozinhe a aveia com leite e canela; adicione o whey fora do fogo para não empelotar.', profile: 'Doce / Quente', isNew: true },
+      { id: 'n2', meal: 'Café da Manhã', option: 'Extra', name: 'Wrap de Tapioca com Ovo e Minas', ingredients: ['Goma de tapioca', 'Ovos mexidos bem temperados', 'Queijo minas frescal em cubinhos', 'Tomate e orégano'], tip: 'Dobre a tapioca com os ovos mexidos ainda úmidos para derreter levemente o queijo.', profile: 'Salgado / Rápido', isNew: true },
+      { id: 'n3', meal: 'Almoço (12h)', option: 'Extra', name: 'Strogonoff Fit de Iogurte Natural', ingredients: ['Frango em cubos ou desfiado', 'Molho de tomate natural', 'Iogurte natural (no lugar do creme de leite)', 'Alho, cebola e mostarda'], tip: 'Refogue o frango e o molho; desligue o fogo antes de misturar o iogurte natural.', profile: 'Tradicional', isNew: true },
+      { id: 'n4', meal: 'Almoço (12h)', option: 'Extra', name: 'Bowl Oriental de Patinho Moído', ingredients: ['Patinho moído com shoyu light', 'Arroz japonês ou tradicional', 'Cenoura ralada e pepino fatiado', 'Gergelim salpicado'], tip: 'Variação econômica para o poke, usando alho, cebola e shoyu reduzido em sódio.', profile: 'Oriental', isNew: true },
+      { id: 'n5', meal: 'Lanche da Tarde (16h)', option: 'Extra', name: 'Iogurte Bowl Crocante de Frutas', ingredients: ['Iogurte natural gelado', 'Whey protein sabor baunilha ou chocolate', 'Morango e banana fatiados', 'Chia + aveia para textura'], tip: 'Sirva em tigela gelada — rápido, refrescante e com boa saciedade.', profile: 'Doce / Gelado', isNew: true },
+      { id: 'n6', meal: 'Lanche da Tarde (16h)', option: 'Extra', name: 'Torrada Integral com Pasta de Amendoim', ingredients: ['Pão integral tostado', 'Pasta de amendoim integral', 'Banana em rodelas', 'Canela por cima'], tip: 'Se quiser mais doce, finalize com uma camada fina de geleia zero açúcar.', profile: 'Doce / Rápido', isNew: true },
+      { id: 'n7', meal: 'Jantar', option: 'Extra', name: 'Beirute Fit no Pão Sírio', ingredients: ['Pão sírio aberto e recheado', 'Frango desfiado ou patinho', 'Muçarela + requeijão light', 'Alface, tomate e cebola'], tip: 'Leve à air fryer ou sanduicheira só para derreter o queijo e dourar a borda.', profile: 'Lanche / Air Fryer', isNew: true },
+      { id: 'n8', meal: 'Jantar', option: 'Extra', name: 'Escondidinho Rápido de Patinho', ingredients: ['Batata amassada (cozida ou da air fryer)', 'Patinho moído com molho de tomate natural', 'Muçarela ou parmesão para gratinar', 'Orégano e cheiro-verde'], tip: 'Monte em pote individual e finalize na air fryer até dourar.', profile: 'Tradicional', isNew: true },
+      { id: 'n9', meal: 'Jantar', option: 'Extra', name: 'Wrap de Folhas Verdes com Frango', ingredients: ['Folhas grandes de alface como base', 'Frango desfiado com requeijão light', 'Cenoura ralada e tomate picado', 'Mostarda ou azeite com limão'], tip: 'Jantar ultraleve para dias de menos fome.', profile: 'Salgado / Leve', isNew: true },
+      { id: 'n10', meal: 'Jantar', option: 'Extra', name: 'Omelete Pizza na Frigideira', ingredients: ['Ovos batidos com orégano', 'Molho de tomate natural por cima', 'Frango desfiado + muçarela', 'Tomate em rodelas'], tip: 'Tampe a frigideira em fogo baixo para assar a base e derreter o queijo.', profile: 'Salgado / Rápido', isNew: true },
+    ];
+
+    const FRUITS = [
+      { group: 'Cítricas & Tropicais', name: 'Abacaxi', qty: '120 g', measure: '2 fatias médias', note: 'Ótima opção digestiva pós-almoço' },
+      { group: 'Cítricas & Tropicais', name: 'Kiwi', qty: '100 g', measure: '2 unidades pequenas', note: 'Rico em vitamina C' },
+      { group: 'Cítricas & Tropicais', name: 'Laranja', qty: '150 g', measure: '1 unidade média', note: 'Consumir preferencialmente com o bagaço' },
+      { group: 'Cítricas & Tropicais', name: 'Manga', qty: '100 g', measure: '1/2 unidade média', note: 'Também usada nos pokes (40 g no poke)' },
+      { group: 'Cítricas & Tropicais', name: 'Maracujá', qty: '100 g', measure: 'Polpa de 2 unidades', note: 'Pode ser consumido puro ou sobre iogurte' },
+      { group: 'Cítricas & Tropicais', name: 'Mexerica / Tangerina', qty: '150 g', measure: '1 unidade média', note: 'Prática e rica em fibras' },
+      { group: 'Vermelhas & Roxas', name: 'Ameixa', qty: '120 g', measure: '2 a 3 unidades', note: 'Rica em fibras' },
+      { group: 'Vermelhas & Roxas', name: 'Cereja', qty: '100 g', measure: 'Aproximadamente 15 unidades', note: 'Rica em antioxidantes' },
+      { group: 'Vermelhas & Roxas', name: 'Frutas vermelhas', qty: '150 g', measure: '1 xícara', note: 'Mix de morango, amora, framboesa, etc.' },
+      { group: 'Vermelhas & Roxas', name: 'Mirtilo', qty: '100 g', measure: '1/2 a 1 xícara (porção de 100 g)', note: 'Rico em antioxidantes' },
+      { group: 'Vermelhas & Roxas', name: 'Morango', qty: '150 g', measure: '1 xícara cheia', note: 'Usado também no overnight e creme de morango' },
+      { group: 'Vermelhas & Roxas', name: 'Uva', qty: '100 g', measure: '15 a 20 unidades', note: 'Fácil de porcionar' },
+      { group: 'Dia a Dia & Leves', name: 'Banana', qty: '80-90 g', measure: '1 unidade pequena', note: 'Também usada nas panquecas e vitaminas' },
+      { group: 'Dia a Dia & Leves', name: 'Caqui', qty: '100 g', measure: '1 unidade pequena', note: 'Fruta sazonal' },
+      { group: 'Dia a Dia & Leves', name: 'Goiaba', qty: '120 g', measure: '1 unidade média', note: 'Alta saciedade' },
+      { group: 'Dia a Dia & Leves', name: 'Maçã', qty: '130 g', measure: '1 unidade média', note: 'Prática para transportar' },
+      { group: 'Dia a Dia & Leves', name: 'Mamão', qty: '150 g', measure: '1 fatia média', note: 'Auxilia no trânsito intestinal' },
+      { group: 'Dia a Dia & Leves', name: 'Melancia', qty: '200 g', measure: '2 fatias médias', note: 'Alta concentração de água' },
+      { group: 'Dia a Dia & Leves', name: 'Melão', qty: '180 g', measure: '2 fatias médias', note: 'Refrescante e leve' },
+      { group: 'Dia a Dia & Leves', name: 'Pera', qty: '130 g', measure: '1 unidade média', note: 'Boa fonte de fibras' },
+      { group: 'Dia a Dia & Leves', name: 'Pêssego', qty: '150 g', measure: '2 unidades pequenas', note: 'Leve e refrescante' },
+    ];
+
+    const GUIDELINES = [
+      '1. Planeje sua refeição livre: Escolha um momento para consumir algo de sua preferência, sem transformar o dia inteiro em exceção.',
+      '2. Não fique em jejum: Não pule refeições antes ou depois para compensar. Mantenha sua rotina alimentar normalmente.',
+      '3. Coma com atenção: Aproveite a refeição, mastigue devagar e respeite os sinais de fome e saciedade.',
+      '4. Tenha equilíbrio nas escolhas: Se desejar pizza, hambúrguer, churrasco ou sobremesa, aproveite com moderação, evitando exageros.',
+      '5. Evite o pensamento de tudo ou nada: Uma refeição fora do planejamento não compromete seus resultados; o que importa é a consistência.',
+      '6. Não faça compensações: Evite restringir a alimentação no dia seguinte ou fazer exercícios físicos como forma de compensar.',
+      '7. Cuidado com as bebidas: Prefira água e evite o consumo excessivo de refrigerantes, sucos açucarados e bebidas alcoólicas.',
+      '8. Retome normalmente: Após a refeição livre, volte à alimentação habitual na próxima refeição, sem culpa ou preocupação.',
+    ];
+
+    const SUPPLEMENTS = [
+      { id: 'whey', name: 'Whey / Beef Protein', detail: 'Growth, Dux ou New Millen' },
+      { id: 'lavitan', name: 'Lavitan', detail: '1 cápsula após almoço ou jantar' },
+      { id: 'creatina', name: 'Creatina', detail: 'Uso diário constante' },
+    ];
+
+    const DEFAULT_SHOPPING = [
+      { id: 'sh1', sector: 'Proteínas', item: 'Ovos', status: 'Comprar' },
+      { id: 'sh2', sector: 'Proteínas', item: 'Peito de frango (filé / desfiar)', status: 'Comprar' },
+      { id: 'sh3', sector: 'Proteínas', item: 'Carne bovina magra (patinho / coxão mole)', status: 'Comprar' },
+      { id: 'sh4', sector: 'Proteínas', item: 'Filé de salmão', status: 'Comprar' },
+      { id: 'sh5', sector: 'Proteínas', item: 'Whey protein ou Beef protein (Growth, Dux, New Millen)', status: 'Comprar' },
+      { id: 'sh6', sector: 'Laticínios', item: 'Leite desnatado', status: 'Comprar' },
+      { id: 'sh7', sector: 'Laticínios', item: 'Iogurte natural', status: 'Comprar' },
+      { id: 'sh8', sector: 'Laticínios', item: 'Queijo minas frescal', status: 'Comprar' },
+      { id: 'sh9', sector: 'Laticínios', item: 'Requeijão light', status: 'Comprar' },
+      { id: 'sh10', sector: 'Laticínios', item: 'Queijo muçarela', status: 'Comprar' },
+      { id: 'sh11', sector: 'Laticínios', item: 'Cream cheese', status: 'Comprar' },
+      { id: 'sh12', sector: 'Laticínios', item: 'Queijo parmesão ralado', status: 'Comprar' },
+      { id: 'sh13', sector: 'Carboidratos', item: 'Pão integral (fatias e hambúrguer)', status: 'Comprar' },
+      { id: 'sh14', sector: 'Carboidratos', item: 'Pão sírio pequeno', status: 'Comprar' },
+      { id: 'sh15', sector: 'Carboidratos', item: 'Goma de tapioca', status: 'Comprar' },
+      { id: 'sh16', sector: 'Carboidratos', item: 'Flocos/farinha de milho (cuscuz)', status: 'Comprar' },
+      { id: 'sh17', sector: 'Carboidratos', item: 'Aveia (farelo / farinha / flocos)', status: 'Comprar' },
+      { id: 'sh18', sector: 'Carboidratos', item: 'Arroz branco/integral e arroz japonês', status: 'Comprar' },
+      { id: 'sh19', sector: 'Carboidratos', item: 'Feijão', status: 'Comprar' },
+      { id: 'sh20', sector: 'Carboidratos', item: 'Macarrão', status: 'Comprar' },
+      { id: 'sh21', sector: 'Carboidratos', item: 'Batata (para air fryer)', status: 'Comprar' },
+      { id: 'sh22', sector: 'Hortifrúti', item: 'Banana, morango, manga e frutas variadas', status: 'Comprar' },
+      { id: 'sh23', sector: 'Hortifrúti', item: 'Folhas verdes (alface, rúcula, etc.)', status: 'Comprar' },
+      { id: 'sh24', sector: 'Hortifrúti', item: 'Tomate, cebola, pepino, cenoura, abobrinha', status: 'Comprar' },
+      { id: 'sh25', sector: 'Mercearia', item: 'Pasta de amendoim integral', status: 'Comprar' },
+      { id: 'sh26', sector: 'Mercearia', item: 'Geleia zero açúcar', status: 'Comprar' },
+      { id: 'sh27', sector: 'Mercearia', item: 'Cacau em pó 100%', status: 'Comprar' },
+      { id: 'sh28', sector: 'Mercearia', item: 'Semente de chia e gergelim', status: 'Comprar' },
+      { id: 'sh29', sector: 'Mercearia', item: 'Azeite de oliva extra virgem', status: 'Comprar' },
+      { id: 'sh30', sector: 'Mercearia', item: 'Shoyu com teor reduzido de sódio', status: 'Comprar' },
+      { id: 'sh31', sector: 'Mercearia', item: 'Molho de tomate natural', status: 'Comprar' },
+      { id: 'sh32', sector: 'Mercearia', item: 'Café, canela, orégano, mostarda, fermento', status: 'Comprar' },
+      { id: 'sh33', sector: 'Mercearia', item: 'Chocolate (20 g), bombom ou gelatina zero', status: 'Comprar' },
+      { id: 'sh34', sector: 'Extras', item: 'Manteiga', status: 'Comprar' },
+      { id: 'sh35', sector: 'Extras', item: 'Cebola', status: 'Comprar' },
+      { id: 'sh36', sector: 'Extras', item: 'Leite', status: 'Comprar' },
+      { id: 'sh37', sector: 'Extras', item: 'Alho', status: 'Comprar' },
+    ];
+
+    const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+    const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+    const DEFAULT_PLANNER = {
+      meals: {
+        'Café da Manhã': ['Opção 1 - Ovos e Pão Integral', '', '', '', '', '', ''],
+        'Almoço (12h)': ['Opção 1 - Prato Feito com Frango', '', '', '', '', '', ''],
+        'Sobremesa': ['1 porção de fruta', '', '', '', '', '', ''],
+        'Lanche da Tarde (16h)': ['Opção 2 - Mousse Proteico de Chocolate', '', '', '', '', '', ''],
+        'Jantar': ['Opção 1 - Crepioca de Frango', '', '', '', '', '', ''],
+      },
+      water: [true, false, false, false, false, false, false]
+    };
+
+    // =========================================================================
+    // ESTADO & PERSISTÊNCIA
+    // =========================================================================
+    const STORAGE_KEY = 'nutri_os_debora_v3_state';
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      const today = todayIso();
+      const base = {
+        lastActiveDate: today,
+        waterMl: 0,
+        mealsDone: { 'Café da Manhã': false, 'Almoço (12h)': false, 'Sobremesa': false, 'Lanche da Tarde (16h)': false, 'Jantar': false },
+        suppsDone: { whey: false, lavitan: false, creatina: false },
+        planner: JSON.parse(JSON.stringify(DEFAULT_PLANNER)),
+        shopping: JSON.parse(JSON.stringify(DEFAULT_SHOPPING)),
+        history: {},
+        supabase: { url: '', key: '' },
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...base,
+          ...parsed,
+          mealsDone: { ...base.mealsDone, ...(parsed.mealsDone || {}) },
+          suppsDone: { ...base.suppsDone, ...(parsed.suppsDone || {}) },
+          planner: parsed.planner && parsed.planner.meals ? parsed.planner : base.planner,
+          shopping: Array.isArray(parsed.shopping) && parsed.shopping.length ? parsed.shopping : base.shopping,
+          history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+          supabase: parsed.supabase && typeof parsed.supabase === 'object' ? parsed.supabase : { url: '', key: '' },
+        };
+        if (merged.lastActiveDate !== today) {
+          merged.waterMl = 0;
+          merged.mealsDone = { ...base.mealsDone };
+          merged.suppsDone = { ...base.suppsDone };
+          merged.lastActiveDate = today;
+        }
+        return merged;
+      } catch (e) {
+        return base;
+      }
+    }
+
+    let state = loadState();
+    const nowDt = new Date();
+    let ui = {
+      activeTab: 'cockpit',
+      menuMeal: 'Todas',
+      menuProfile: 'Todos',
+      menuSearch: '',
+      labMeal: 'Todas',
+      fruitGroup: 'Todos',
+      fruitSearch: '',
+      shopFilter: 'all',
+      histYear: nowDt.getFullYear(),
+      histMonth: nowDt.getMonth(),
+    };
+    let histChartInstance = null;
+
+    function syncTodayToHistory() {
+      const today = todayIso();
+      state.lastActiveDate = today;
+      state.history[today] = {
+        date: today,
+        waterMl: Number(state.waterMl) || 0,
+        mealsDone: { ...state.mealsDone },
+        suppsDone: { ...state.suppsDone },
+      };
+    }
+
+    function saveState() {
+      syncTodayToHistory();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-3');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-3');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function openModal(kicker, title, htmlContent) {
+      document.getElementById('modal-kicker').textContent = kicker;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    function switchTab(tab) {
+      ui.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.dataset.tab === tab);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // HOJE (COCKPIT)
+    // =========================================================================
+    function renderCockpit() {
+      const goal = 2500;
+      const ml = Math.max(0, state.waterMl);
+      const pct = Math.min(100, (ml / goal) * 100);
+
+      document.getElementById('water-liters').textContent = (ml / 1000).toFixed(1).replace('.', ',');
+      document.getElementById('water-bar').style.width = pct + '%';
+      document.getElementById('hdr-water').textContent = `${ml} / ${goal} ml`;
+      document.getElementById('water-status-msg').textContent = ml >= goal
+        ? 'Meta de 2,5 L atingida.'
+        : `Faltam ${(goal - ml).toLocaleString('pt-BR')} ml para a meta.`;
+
+      const filled = Math.floor(ml / 250);
+      const cupsEl = document.getElementById('water-cups');
+      cupsEl.innerHTML = Array.from({ length: 10 }, (_, i) => {
+        const on = i < filled;
+        return `<button data-set-water="${(i + 1) * 250}" title="${(i + 1) * 250} ml" class="h-2.5 rounded-sm transition ${on ? 'bg-[#6c96b2]' : 'bg-[#262622] hover:bg-[#3a3a33]'}"></button>`;
+      }).join('');
+      cupsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.waterMl = Number(btn.dataset.setWater);
+          saveState();
+          renderCockpit();
+        });
+      });
+
+      const doneCount = MEAL_ORDER.filter(m => state.mealsDone[m]).length;
+      document.getElementById('meals-done-badge').textContent = `${doneCount}/5`;
+
+      const mealsEl = document.getElementById('cockpit-meals-list');
+      mealsEl.innerHTML = MEAL_ORDER.map(m => {
+        const meta = MEAL_META[m];
+        const checked = !!state.mealsDone[m];
+        return `
+          <button data-toggle-meal="${m}" class="flex w-full items-center justify-between py-3 text-left transition hover:opacity-90">
+            <div class="flex items-center gap-3">
+              <span class="h-2 w-2 rounded-full" style="background:${meta.color}"></span>
+              <div>
+                <p class="text-sm ${checked ? 'text-[#78746c] line-through' : 'text-[#f2f0ea]'}">${m}</p>
+                <p class="text-[11px] text-[#78746c]">${meta.horario}</p>
+              </div>
+            </div>
+            <span class="flex h-4 w-4 items-center justify-center rounded-sm border ${checked ? 'border-[#739e7a] bg-[#739e7a] text-[#111110]' : 'border-[#3a3a33] text-transparent'}">
+              <i data-lucide="check" class="h-3 w-3"></i>
+            </span>
+          </button>`;
+      }).join('');
+      mealsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.toggleMeal;
+          state.mealsDone[m] = !state.mealsDone[m];
+          saveState();
+          renderCockpit();
+        });
+      });
+
+      const suppsEl = document.getElementById('supplements-list');
+      suppsEl.innerHTML = SUPPLEMENTS.map(s => {
+        const checked = !!state.suppsDone[s.id];
+        return `
+          <button data-toggle-supp="${s.id}" class="flex w-full items-start justify-between py-3 text-left transition hover:opacity-90">
+            <div>
+              <p class="text-sm ${checked ? 'text-[#78746c] line-through' : 'text-[#f2f0ea]'}">${s.name}</p>
+              <p class="text-[11px] text-[#78746c]">${s.detail}</p>
+            </div>
+            <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${checked ? 'border-[#9f8bb5] bg-[#9f8bb5] text-[#111110]' : 'border-[#3a3a33] text-transparent'}">
+              <i data-lucide="check" class="h-3 w-3"></i>
+            </span>
+          </button>`;
+      }).join('');
+      suppsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleSupp;
+          state.suppsDone[id] = !state.suppsDone[id];
+          saveState();
+          renderCockpit();
+        });
+      });
+
+      const hr = new Date().getHours();
+      let smartMeal = 'Café da Manhã';
+      if (hr >= 11 && hr < 14) smartMeal = 'Almoço (12h)';
+      else if (hr >= 14 && hr < 15) smartMeal = 'Sobremesa';
+      else if (hr >= 15 && hr < 18) smartMeal = 'Lanche da Tarde (16h)';
+      else if (hr >= 18) smartMeal = 'Jantar';
+      document.getElementById('smart-moment-hint').innerHTML = `São ${String(hr).padStart(2, '0')}h — pelo horário, o foco agora é <strong class="font-medium text-[#f2f0ea]">${smartMeal}</strong>.`;
+      document.getElementById('btn-go-smart').onclick = () => {
+        ui.menuMeal = smartMeal;
+        switchTab('cardapio');
+      };
+
+      const counts = {
+        'Café da Manhã': '4 opções',
+        'Almoço (12h)': '5 opções',
+        'Sobremesa': '4 escolhas',
+        'Lanche da Tarde (16h)': '7 opções',
+        'Jantar': '7 opções',
+      };
+      const grid = document.getElementById('color-code-grid');
+      grid.innerHTML = MEAL_ORDER.map(m => {
+        const meta = MEAL_META[m];
+        return `
+          <button data-jump-meal="${m}" class="card flex flex-col justify-between rounded-lg p-4 text-left transition hover:border-[#4c4b43]" style="border-top: 2px solid ${meta.color}">
+            <div>
+              <p class="text-[11px] text-[#78746c]">${meta.horario}</p>
+              <h4 class="mt-1 font-serif text-base font-normal text-[#f2f0ea]">${m}</h4>
+              <p class="mt-1 text-[11px] leading-snug text-[#9c988f]">${meta.objetivo}</p>
+            </div>
+            <p class="mt-4 font-mono text-[10px]" style="color:${meta.color}">${counts[m]} →</p>
+          </button>`;
+      }).join('');
+      grid.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.menuMeal = btn.dataset.jumpMeal;
+          switchTab('cardapio');
+        });
+      });
+
+      const waterDays = state.planner.water.filter(Boolean).length;
+      const plannedMeals = MEAL_ORDER.reduce((acc, m) => acc + (state.planner.meals[m] || []).filter(Boolean).length, 0);
+      const toBuy = state.shopping.filter(i => i.status === 'Comprar').length;
+      document.getElementById('stat-water-days').textContent = `${waterDays}/7`;
+      document.getElementById('stat-planned-meals').textContent = `${plannedMeals}/35`;
+      document.getElementById('stat-to-buy').textContent = String(toBuy);
+    }
+
+    // =========================================================================
+    // CARDÁPIO & IDEIAS EXTRAS
+    // =========================================================================
+    function mealCardHtml(item) {
+      const meta = MEAL_META[item.meal];
+      const accent = item.isNew ? '#c2a85b' : meta.color;
+      return `
+        <article class="card flex flex-col justify-between rounded-lg p-5" style="border-top: 2px solid ${accent}">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span style="color:${accent}">${item.meal}</span>
+              <span class="font-mono text-[10px] text-[#78746c]">${item.isNew ? 'Sugestão extra' : item.option}</span>
+            </div>
+            <h3 class="mt-1.5 font-serif text-lg font-normal text-[#f2f0ea]">${item.name}</h3>
+            <ul class="mt-3 space-y-1 text-xs text-[#c9c5bc]">
+              ${item.ingredients.map(ing => `<li class="flex items-start gap-2"><span class="mt-1.5 h-1 w-1 shrink-0 rounded-full" style="background:${accent}"></span><span>${ing}</span></li>`).join('')}
+            </ul>
+            <p class="mt-3 border-t border-[#262622] pt-3 text-[11px] leading-relaxed text-[#8d8980]">${item.tip}</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="text-[11px] text-[#78746c]">${item.profile}</span>
+            <button data-plan-id="${item.id}" class="plan-item-btn inline-flex items-center gap-1 rounded-md border border-[#3a3a33] bg-[#20201d] px-2.5 py-1 text-[11px] text-[#e6e3db] transition hover:border-[#6e6b62]">
+              <i data-lucide="calendar-plus" class="h-3 w-3"></i>
+              Planejar
+            </button>
+          </div>
+        </article>`;
+    }
+
+    function openPlanModal(item) {
+      const label = item.isNew ? `[Extra] ${item.name}` : `${item.option} - ${item.name}`;
+      openModal(
+        item.meal,
+        `Colocar "${item.name}" em:`,
+        `<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+           ${DAYS.map((d, idx) => `<button data-pick-day="${idx}" class="rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-2 text-xs text-[#e6e3db] hover:border-[#f2f0ea]">${d}</button>`).join('')}
+         </div>`
+      );
+      document.querySelectorAll('[data-pick-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.pickDay);
+          if (!state.planner.meals[item.meal]) state.planner.meals[item.meal] = ['', '', '', '', '', '', ''];
+          state.planner.meals[item.meal][idx] = label;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`Adicionado em ${DAYS[idx]}.`);
+        });
+      });
+    }
+
+    function renderCardapio() {
+      const mf = document.getElementById('menu-meal-filters');
+      mf.innerHTML = ['Todas', ...MEAL_ORDER].map(m => {
+        const active = ui.menuMeal === m;
+        return `<button data-mf="${m}" class="rounded-md border px-3 py-1.5 text-xs transition ${active ? 'pill-active' : 'border-[#2c2c27] bg-[#181816] text-[#a09c93] hover:text-[#f2f0ea]'}">${m}</button>`;
+      }).join('');
+      mf.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ui.menuMeal = b.dataset.mf; renderCardapio(); }));
+
+      const profiles = ['Todos', ...Array.from(new Set(MENU_ITEMS.map(i => i.profile)))];
+      const pf = document.getElementById('menu-profile-filters');
+      pf.innerHTML = profiles.map(p => {
+        const active = ui.menuProfile === p;
+        return `<button data-pf="${p}" class="rounded-md border px-2 py-0.5 text-[11px] transition ${active ? 'border-[#9c988f] bg-[#262622] text-[#f2f0ea]' : 'border-[#262622] bg-transparent text-[#78746c] hover:text-[#c9c5bc]'}">${p}</button>`;
+      }).join('');
+      pf.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ui.menuProfile = b.dataset.pf; renderCardapio(); }));
+
+      const q = ui.menuSearch.trim().toLowerCase();
+      const filtered = MENU_ITEMS.filter(item => {
+        if (ui.menuMeal !== 'Todas' && item.meal !== ui.menuMeal) return false;
+        if (ui.menuProfile !== 'Todos' && item.profile !== ui.menuProfile) return false;
+        if (q && !`${item.name} ${item.meal} ${item.profile} ${item.tip} ${item.ingredients.join(' ')}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('menu-cards-grid');
+      const empty = document.getElementById('menu-empty');
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(mealCardHtml).join('');
+        grid.querySelectorAll('.plan-item-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = MENU_ITEMS.find(x => x.id === btn.dataset.planId);
+            if (it) openPlanModal(it);
+          });
+        });
+      }
+    }
+
+    function renderLab() {
+      const meals = ['Todas', 'Café da Manhã', 'Almoço (12h)', 'Lanche da Tarde (16h)', 'Jantar'];
+      const lf = document.getElementById('lab-meal-filters');
+      lf.innerHTML = meals.map(m => {
+        const active = ui.labMeal === m;
+        return `<button data-lf="${m}" class="rounded-md border px-3 py-1.5 text-xs transition ${active ? 'pill-active' : 'border-[#2c2c27] bg-[#181816] text-[#a09c93] hover:text-[#f2f0ea]'}">${m}</button>`;
+      }).join('');
+      lf.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ui.labMeal = b.dataset.lf; renderLab(); }));
+
+      const list = LAB_SUGGESTIONS.filter(x => ui.labMeal === 'Todas' || x.meal === ui.labMeal);
+      const grid = document.getElementById('lab-cards-grid');
+      grid.innerHTML = list.map(mealCardHtml).join('');
+      grid.querySelectorAll('.plan-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const it = LAB_SUGGESTIONS.find(x => x.id === btn.dataset.planId);
+          if (it) openPlanModal(it);
+        });
+      });
+    }
+
+    function openRoulette(onlyLab = false) {
+      const pool = onlyLab ? LAB_SUGGESTIONS : [...MENU_ITEMS.filter(x => x.meal !== 'Sobremesa'), ...LAB_SUGGESTIONS];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const accent = pick.isNew ? '#c2a85b' : MEAL_META[pick.meal].color;
+      openModal(
+        pick.isNew ? 'Sugestão extra' : 'Opção da planilha',
+        pick.name,
+        `<div class="space-y-3">
+           <p class="text-xs" style="color:${accent}">${pick.meal} · <span class="text-[#8d8980]">${pick.profile}</span></p>
+           <ul class="space-y-1 text-xs text-[#d9d5cc]">${pick.ingredients.map(ing => `<li>· ${ing}</li>`).join('')}</ul>
+           <p class="border-t border-[#262622] pt-2.5 text-[11px] text-[#8d8980]">${pick.tip}</p>
+           <div class="flex gap-2 pt-2">
+             <button id="roleta-again" class="flex-1 rounded-md border border-[#3a3a33] bg-[#20201d] py-2 text-xs text-[#e6e3db] hover:border-[#c2a85b]">Outra</button>
+             <button id="roleta-plan" class="flex-1 rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110] hover:bg-white">Planejar</button>
+           </div>
+         </div>`
+      );
+      document.getElementById('roleta-again').onclick = () => openRoulette(onlyLab);
+      document.getElementById('roleta-plan').onclick = () => openPlanModal(pick);
+    }
+
+    // =========================================================================
+    // SEMANA (PLANEJADOR)
+    // =========================================================================
+    function getOptionsForMeal(meal) {
+      if (meal === 'Sobremesa') return ['1 porção de fruta', 'Chocolate: 20 g', '1 bombom', 'Gelatina zero', 'Refeição Livre'];
+      const orig = MENU_ITEMS.filter(x => x.meal === meal).map(x => `${x.option} - ${x.name}`);
+      const labs = LAB_SUGGESTIONS.filter(x => x.meal === meal).map(x => `[Extra] ${x.name}`);
+      return [...orig, ...labs, 'Refeição Livre'];
+    }
+
+    function renderPlanner() {
+      document.getElementById('planner-thead').innerHTML = `
+        <tr class="border-b border-[#2c2c27] bg-[#141412] text-[11px] font-medium text-[#8d8980]">
+          <th class="sticky left-0 z-10 bg-[#141412] px-3 py-3">Refeição</th>
+          ${DAYS.map(d => `<th class="px-2 py-3 text-center">${d}</th>`).join('')}
+        </tr>`;
+
+      let rowsHtml = MEAL_ORDER.map(meal => {
+        const meta = MEAL_META[meal];
+        const opts = getOptionsForMeal(meal);
+        const cells = DAYS.map((_, idx) => {
+          const val = (state.planner.meals[meal] && state.planner.meals[meal][idx]) || '';
+          const isFree = val === 'Refeição Livre';
+          const cls = isFree
+            ? 'border-[#c2a85b]/60 bg-[#282419] text-[#e8d18a]'
+            : val
+              ? 'border-[#3a3a33] bg-[#20201d] text-[#f2f0ea]'
+              : 'border-[#242420] bg-[#141412] text-[#6f6c64]';
+          return `
+            <td class="p-1.5 align-top">
+              <select data-p-meal="${meal}" data-p-day="${idx}" class="w-full min-w-[120px] rounded-md border px-2 py-1.5 text-[11px] outline-none focus:border-[#78746c] ${cls}">
+                <option value="">—</option>
+                ${opts.map(o => `<option value="${o.replace(/"/g, '&quot;')}" ${val === o ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </td>`;
+        }).join('');
+        return `
+          <tr class="border-b border-[#22221e]">
+            <td class="sticky left-0 z-10 bg-[#181816] px-3 py-2.5" style="border-left: 2px solid ${meta.color}">
+              <span class="block text-xs font-medium text-[#f2f0ea]">${meta.short}</span>
+              <span class="text-[10px] text-[#78746c]">${meta.horario}</span>
+            </td>
+            ${cells}
+          </tr>`;
+      }).join('');
+
+      rowsHtml += `
+        <tr class="bg-[#151513]">
+          <td class="sticky left-0 z-10 bg-[#151513] px-3 py-2.5" style="border-left: 2px solid #6c96b2">
+            <span class="block text-xs font-medium text-[#f2f0ea]">Água</span>
+            <span class="text-[10px] text-[#78746c]">2,5 L</span>
+          </td>
+          ${DAYS.map((_, idx) => {
+            const ok = !!state.planner.water[idx];
+            return `
+              <td class="p-1.5 text-center">
+                <button data-p-water="${idx}" class="w-full rounded-md border px-2 py-1.5 font-mono text-[10px] transition ${ok ? 'border-[#739e7a] bg-[#739e7a]/20 text-[#9dc4a3]' : 'border-[#242420] bg-[#141412] text-[#6f6c64] hover:border-[#6c96b2]'}">
+                  ${ok ? '2,5 L ok' : 'Marcar'}
+                </button>
+              </td>`;
+          }).join('')}
+        </tr>`;
+
+      const tbody = document.getElementById('planner-tbody');
+      tbody.innerHTML = rowsHtml;
+
+      tbody.querySelectorAll('select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.planner.meals[sel.dataset.pMeal][Number(sel.dataset.pDay)] = sel.value;
+          saveState();
+          renderPlanner();
+          renderCockpit();
+        });
+      });
+
+      tbody.querySelectorAll('[data-p-water]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pWater);
+          state.planner.water[i] = !state.planner.water[i];
+          saveState();
+          renderPlanner();
+          renderCockpit();
+        });
+      });
+
+      const waterDays = state.planner.water.filter(Boolean).length;
+      const plannedMeals = MEAL_ORDER.reduce((acc, m) => acc + (state.planner.meals[m] || []).filter(Boolean).length, 0);
+      document.getElementById('planner-water-count').textContent = `${waterDays} / 7`;
+      document.getElementById('planner-meals-count').textContent = `${plannedMeals} / 35`;
+    }
+
+    // =========================================================================
+    // FRUTAS & ORIENTAÇÕES
+    // =========================================================================
+    function renderFrutas() {
+      const groups = ['Todos', 'Cítricas & Tropicais', 'Vermelhas & Roxas', 'Dia a Dia & Leves'];
+      const gf = document.getElementById('fruit-group-filters');
+      gf.innerHTML = groups.map(g => {
+        const active = ui.fruitGroup === g;
+        return `<button data-fg="${g}" class="rounded-md border px-3 py-1.5 text-xs transition ${active ? 'pill-active' : 'border-[#2c2c27] bg-[#181816] text-[#a09c93] hover:text-[#f2f0ea]'}">${g}</button>`;
+      }).join('');
+      gf.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ui.fruitGroup = b.dataset.fg; renderFrutas(); }));
+
+      const q = ui.fruitSearch.trim().toLowerCase();
+      const rows = FRUITS.filter(f => {
+        if (ui.fruitGroup !== 'Todos' && f.group !== ui.fruitGroup) return false;
+        if (q && !`${f.name} ${f.group} ${f.note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const dotMap = {
+        'Cítricas & Tropicais': '#d97745',
+        'Vermelhas & Roxas': '#c47b8c',
+        'Dia a Dia & Leves': '#739e7a',
+      };
+
+      document.getElementById('fruit-tbody').innerHTML = rows.map(f => `
+        <tr class="transition hover:bg-[#181816]">
+          <td class="py-2.5 pr-3 text-[#8d8980]"><span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full" style="background:${dotMap[f.group]}"></span>${f.group}</span></td>
+          <td class="py-2.5 pr-3 font-medium text-[#f2f0ea]">${f.name}</td>
+          <td class="tabular py-2.5 pr-3 font-mono text-[#c9c5bc]">${f.qty}</td>
+          <td class="py-2.5 pr-3 text-[#a09c93]">${f.measure}</td>
+          <td class="py-2.5 text-[#78746c]">${f.note}</td>
+        </tr>`).join('');
+
+      document.getElementById('guidelines-grid').innerHTML = GUIDELINES.map(g => `
+        <p class="border-b border-[#22221e] pb-3 text-xs leading-relaxed text-[#b8b4ab]">${g}</p>`).join('');
+    }
+
+    // =========================================================================
+    // HISTÓRICO MENSAL, BACKUP JSON & SUPABASE
+    // =========================================================================
+    function calcDayScore(rec) {
+      if (!rec) return null;
+      const waterRatio = Math.min(1, (Number(rec.waterMl) || 0) / 2500);
+      const mealsOk = MEAL_ORDER.filter(m => rec.mealsDone && rec.mealsDone[m]).length;
+      const suppsOk = SUPPLEMENTS.filter(s => rec.suppsDone && rec.suppsDone[s.id]).length;
+      if ((Number(rec.waterMl) || 0) === 0 && mealsOk === 0 && suppsOk === 0) return null;
+      const pct = Math.round(((waterRatio * 0.35) + ((mealsOk / 5) * 0.5) + ((suppsOk / 3) * 0.15)) * 100);
+      return { pct, waterMl: Number(rec.waterMl) || 0, mealsOk, suppsOk };
+    }
+
+    function openDayEditModal(dateStr) {
+      const rec = state.history[dateStr] || {
+        date: dateStr,
+        waterMl: 0,
+        mealsDone: { 'Café da Manhã': false, 'Almoço (12h)': false, 'Sobremesa': false, 'Lanche da Tarde (16h)': false, 'Jantar': false },
+        suppsDone: { whey: false, lavitan: false, creatina: false },
+      };
+      openModal(
+        'Registro do dia',
+        dateStr.split('-').reverse().join('/'),
+        `<div class="space-y-3">
+           <div>
+             <label class="text-[11px] text-[#8d8980]">Água consumida (ml)</label>
+             <input id="edit-day-water" type="number" min="0" max="6000" step="250" value="${rec.waterMl || 0}" class="mt-1 w-full rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-sm text-[#f2f0ea] outline-none focus:border-[#78746c]" />
+           </div>
+           <div class="divide-y divide-[#262622]">
+             ${MEAL_ORDER.map(m => `
+               <label class="flex items-center justify-between py-2 text-xs text-[#d9d5cc]">
+                 <span>${m}</span>
+                 <input type="checkbox" data-edit-meal="${m}" ${rec.mealsDone && rec.mealsDone[m] ? 'checked' : ''} class="h-4 w-4 accent-[#739e7a]" />
+               </label>`).join('')}
+           </div>
+           <div class="flex gap-2 pt-2">
+             <button id="edit-day-cancel" class="flex-1 rounded-md border border-[#3a3a33] bg-[#20201d] py-2 text-xs text-[#c9c5bc]">Cancelar</button>
+             <button id="edit-day-save" class="flex-1 rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110]">Salvar</button>
+           </div>
+         </div>`
+      );
+      document.getElementById('edit-day-cancel').onclick = closeModal;
+      document.getElementById('edit-day-save').onclick = () => {
+        const w = Math.max(0, Math.min(6000, Number(document.getElementById('edit-day-water').value) || 0));
+        const newMeals = {};
+        document.querySelectorAll('[data-edit-meal]').forEach(ch => { newMeals[ch.dataset.editMeal] = ch.checked; });
+        state.history[dateStr] = { date: dateStr, waterMl: w, mealsDone: newMeals, suppsDone: { ...(rec.suppsDone || {}) } };
+        if (dateStr === todayIso()) {
+          state.waterMl = w;
+          state.mealsDone = { ...newMeals };
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        closeModal();
+        renderAll();
+        showToast('Registro atualizado.');
+      };
+    }
+
+    function renderHistorico() {
+      const todayEl = document.getElementById('hist-today-label');
+      if (todayEl) todayEl.textContent = todayIso().split('-').reverse().join('/');
+      document.getElementById('hist-month-title').textContent = `${MONTH_NAMES[ui.histMonth]} ${ui.histYear}`;
+
+      const daysInMonth = new Date(ui.histYear, ui.histMonth + 1, 0).getDate();
+      const firstWeekday = new Date(ui.histYear, ui.histMonth, 1).getDay();
+
+      let regDays = 0, waterHits = 0, totalMeals = 0, totalPct = 0;
+      const labels = [], waterSeries = [], mealSeries = [];
+      let calHtml = '';
+      for (let i = 0; i < firstWeekday; i++) calHtml += `<div class="h-9"></div>`;
+
+      const today = todayIso();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${ui.histYear}-${String(ui.histMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const score = calcDayScore(state.history[iso]);
+        labels.push(String(d));
+        waterSeries.push(score ? +(score.waterMl / 1000).toFixed(2) : 0);
+        mealSeries.push(score ? score.mealsOk : 0);
+
+        let bgCls = 'bg-[#20201d] text-[#6f6c64] border-[#292924]';
+        if (score) {
+          regDays++;
+          if (score.waterMl >= 2500) waterHits++;
+          totalMeals += score.mealsOk;
+          totalPct += score.pct;
+          if (score.pct >= 90) bgCls = 'bg-[#739e7a] text-[#111110] font-semibold border-[#739e7a]';
+          else if (score.pct >= 60) bgCls = 'bg-[#6c96b2]/75 text-[#f2f0ea] border-[#6c96b2]';
+          else bgCls = 'bg-[#c2a85b]/60 text-[#f2f0ea] border-[#c2a85b]';
+        }
+        const ring = iso === today ? 'ring-1 ring-[#f2f0ea] ring-offset-1 ring-offset-[#181816]' : '';
+        calHtml += `<button data-hist-day="${iso}" class="h-9 rounded-sm border font-mono text-[11px] transition hover:opacity-85 ${bgCls} ${ring}">${d}</button>`;
+      }
+
+      const calEl = document.getElementById('hist-calendar-grid');
+      calEl.innerHTML = calHtml;
+      calEl.querySelectorAll('[data-hist-day]').forEach(btn => {
+        btn.addEventListener('click', () => openDayEditModal(btn.dataset.histDay));
+      });
+
+      document.getElementById('hist-kpi-days').textContent = `${regDays}/${daysInMonth}`;
+      document.getElementById('hist-kpi-water').textContent = String(waterHits);
+      document.getElementById('hist-kpi-meals').textContent = regDays ? `${(totalMeals / regDays).toFixed(1)}/5` : '0.0/5';
+      document.getElementById('hist-kpi-pct').textContent = regDays ? `${Math.round(totalPct / regDays)}%` : '0%';
+
+      const canvas = document.getElementById('hist-chart');
+      if (canvas && window.Chart && ui.activeTab === 'historico') {
+        if (histChartInstance) histChartInstance.destroy();
+        histChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Água (L)', data: waterSeries, backgroundColor: 'rgba(108, 150, 178, 0.7)', borderRadius: 2, yAxisID: 'y' },
+              { type: 'line', label: 'Refeições (0–5)', data: mealSeries, borderColor: '#739e7a', backgroundColor: '#739e7a', tension: 0.25, pointRadius: 2, yAxisID: 'y1' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#a09c93', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#6f6c64', font: { size: 10 } }, grid: { display: false } },
+              y: { position: 'left', beginAtZero: true, suggestedMax: 3, ticks: { color: '#6c96b2', font: { size: 10 } }, grid: { color: 'rgba(156,152,143,0.1)' } },
+              y1: { position: 'right', beginAtZero: true, max: 5, ticks: { stepSize: 1, color: '#739e7a', font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const su = document.getElementById('supa-url');
+      const sk = document.getElementById('supa-key');
+      const st = document.getElementById('supa-status');
+      if (su && document.activeElement !== su) su.value = state.supabase.url || '';
+      if (sk && document.activeElement !== sk) sk.value = state.supabase.key || '';
+      if (st) st.textContent = (state.supabase.url && state.supabase.key) ? 'Configurado' : 'Não configurado';
+    }
+
+    async function supabaseRequest(path, method = 'GET', body = null) {
+      const url = (state.supabase.url || '').trim().replace(/\/+$/, '');
+      const key = (state.supabase.key || '').trim();
+      if (!url || !key) { showToast('Informe URL e Anon Key do Supabase.'); return null; }
+      if (!url.startsWith('https://')) { showToast('A URL precisa começar com https://'); return null; }
+      try {
+        const headers = { 'apikey': key, 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' };
+        if (method === 'POST') headers['Prefer'] = 'resolution=merge-duplicates,return=representation';
+        const res = await fetch(`${url}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (e) {
+        showToast('Não foi possível conectar ao Supabase.');
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // COMPRAS
+    // =========================================================================
+    function renderCompras() {
+      const cntBuy = state.shopping.filter(i => i.status === 'Comprar').length;
+      const cntStock = state.shopping.filter(i => i.status === 'Em estoque').length;
+      document.getElementById('cnt-buy').textContent = String(cntBuy);
+      document.getElementById('cnt-stock').textContent = String(cntStock);
+      document.getElementById('nav-buy-count').textContent = String(cntBuy);
+
+      document.querySelectorAll('.shop-filter-btn').forEach(b => {
+        b.classList.toggle('pill-active', b.dataset.shopFilter === ui.shopFilter);
+      });
+
+      const visible = state.shopping.filter(i => ui.shopFilter === 'all' || i.status === ui.shopFilter);
+      const sectors = ['Proteínas', 'Laticínios', 'Carboidratos', 'Hortifrúti', 'Mercearia', 'Extras'];
+
+      const html = sectors.map(sec => {
+        const items = visible.filter(i => i.sector === sec);
+        if (!items.length) return '';
+        return `
+          <div class="card rounded-lg p-5">
+            <div class="mb-2 flex items-baseline justify-between border-b border-[#262622] pb-2">
+              <h3 class="font-serif text-base font-normal text-[#f2f0ea]">${sec}</h3>
+              <span class="font-mono text-[10px] text-[#78746c]">${items.length}</span>
+            </div>
+            <div class="divide-y divide-[#22221e]">
+              ${items.map(it => {
+                const isBuy = it.status === 'Comprar';
+                return `
+                  <div class="flex items-center justify-between gap-2 py-2.5">
+                    <span class="text-xs ${isBuy ? 'text-[#e6e3db]' : 'text-[#6f6c64] line-through'}">${it.item}</span>
+                    <button data-toggle-shop="${it.id}" class="shrink-0 font-mono text-[10px] transition ${isBuy ? 'text-[#d97745] hover:underline' : 'text-[#739e7a] hover:underline'}">
+                      ${it.status}
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      const grid = document.getElementById('shopping-sectors-grid');
+      grid.innerHTML = html || `<div class="card col-span-full rounded-lg p-8 text-center text-xs text-[#9c988f]">Nenhum item nesse filtro.</div>`;
+      grid.querySelectorAll('[data-toggle-shop]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.shopping.find(x => x.id === btn.dataset.toggleShop);
+          if (item) {
+            item.status = item.status === 'Comprar' ? 'Em estoque' : 'Comprar';
+            saveState();
+            renderCompras();
+            renderCockpit();
+          }
+        });
+      });
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copiado.')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copiado.'); } catch (e) { showToast('Erro ao copiar.'); }
+      document.body.removeChild(ta);
+    }
+
+    function renderAll() {
+      renderCockpit();
+      renderCardapio();
+      renderLab();
+      renderPlanner();
+      renderFrutas();
+      renderCompras();
+      renderHistorico();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.water-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.waterMl = Math.min(5000, state.waterMl + Number(btn.dataset.addWater));
+          saveState();
+          renderCockpit();
+          if (state.waterMl === 2500) showToast('Meta de 2,5 L atingida.');
+        });
+      });
+
+      document.getElementById('btn-water-reset').addEventListener('click', () => {
+        state.waterMl = 0;
+        saveState();
+        renderCockpit();
+        showToast('Água zerada.');
+      });
+
+      document.getElementById('btn-roleta-top').addEventListener('click', () => openRoulette(false));
+      document.getElementById('btn-roleta-cockpit').addEventListener('click', () => openRoulette(false));
+      document.getElementById('btn-roleta-lab').addEventListener('click', () => openRoulette(true));
+
+      document.getElementById('menu-search').addEventListener('input', e => {
+        ui.menuSearch = e.target.value;
+        renderCardapio();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('fruit-search').addEventListener('input', e => {
+        ui.fruitSearch = e.target.value;
+        renderFrutas();
+      });
+
+      document.getElementById('btn-copy-mon').addEventListener('click', () => {
+        MEAL_ORDER.forEach(m => {
+          const mon = state.planner.meals[m][0] || '';
+          state.planner.meals[m] = Array(7).fill(mon);
+        });
+        saveState();
+        renderPlanner();
+        renderCockpit();
+        showToast('Segunda repetida na semana.');
+      });
+
+      document.getElementById('btn-clear-week').addEventListener('click', () => {
+        openModal(
+          'Confirmação',
+          'Limpar a semana inteira?',
+          `<p class="text-xs text-[#a09c93]">Apaga as escolhas de segunda a domingo e desmarca os dias de água.</p>
+           <div class="mt-4 flex gap-2">
+             <button id="confirm-clear-no" class="flex-1 rounded-md border border-[#3a3a33] bg-[#20201d] py-2 text-xs text-[#c9c5bc]">Cancelar</button>
+             <button id="confirm-clear-yes" class="flex-1 rounded-md bg-[#c47b8c] py-2 text-xs font-medium text-[#111110]">Limpar</button>
+           </div>`
+        );
+        document.getElementById('confirm-clear-no').onclick = closeModal;
+        document.getElementById('confirm-clear-yes').onclick = () => {
+          MEAL_ORDER.forEach(m => { state.planner.meals[m] = ['', '', '', '', '', '', '']; });
+          state.planner.water = [false, false, false, false, false, false, false];
+          saveState();
+          closeModal();
+          renderPlanner();
+          renderCockpit();
+          showToast('Semana limpa.');
+        };
+      });
+
+      document.querySelectorAll('.shop-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.shopFilter = btn.dataset.shopFilter;
+          renderCompras();
+        });
+      });
+
+      document.getElementById('add-shop-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('new-shop-item');
+        const sec = document.getElementById('new-shop-sector').value;
+        const val = inp.value.trim();
+        if (!val) return;
+        state.shopping.unshift({ id: 'cust_' + Date.now(), sector: sec, item: val, status: 'Comprar' });
+        inp.value = '';
+        saveState();
+        renderCompras();
+        renderCockpit();
+        showToast('Item adicionado.');
+      });
+
+      document.getElementById('btn-all-buy').addEventListener('click', () => {
+        state.shopping.forEach(i => { i.status = 'Comprar'; });
+        saveState();
+        renderCompras();
+        renderCockpit();
+        showToast('Tudo marcado como Comprar.');
+      });
+
+      document.getElementById('btn-copy-shopping').addEventListener('click', () => {
+        const toBuy = state.shopping.filter(i => i.status === 'Comprar');
+        if (!toBuy.length) { showToast('Tudo em estoque.'); return; }
+        const grouped = {};
+        toBuy.forEach(i => { (grouped[i.sector] = grouped[i.sector] || []).push(`- ${i.item}`); });
+        const text = `Lista de Compras — Débora\n\n` + Object.entries(grouped).map(([s, arr]) => `*${s}*\n${arr.join('\n')}`).join('\n\n');
+        copyTextSafe(text);
+      });
+
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        ui.histMonth--;
+        if (ui.histMonth < 0) { ui.histMonth = 11; ui.histYear--; }
+        renderHistorico();
+      });
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        ui.histMonth++;
+        if (ui.histMonth > 11) { ui.histMonth = 0; ui.histYear++; }
+        renderHistorico();
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        syncTodayToHistory();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `diario-alimentar-${todayIso()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('Backup baixado.');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (data.history) state.history = { ...state.history, ...data.history };
+            if (data.planner && data.planner.meals) state.planner = data.planner;
+            if (Array.isArray(data.shopping)) state.shopping = data.shopping;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+            renderAll();
+            showToast('Backup importado.');
+          } catch (err) {
+            showToast('Arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-supa-save').addEventListener('click', () => {
+        state.supabase = {
+          url: document.getElementById('supa-url').value.trim(),
+          key: document.getElementById('supa-key').value.trim(),
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderHistorico();
+        showToast('Configuração salva.');
+      });
+
+      document.getElementById('btn-supa-push').addEventListener('click', async () => {
+        syncTodayToHistory();
+        const today = todayIso();
+        const rec = state.history[today];
+        const res = await supabaseRequest('nutri_daily_logs?on_conflict=log_date', 'POST', {
+          log_date: today, water_ml: rec.waterMl, meals_done: rec.mealsDone, supps_done: rec.suppsDone,
+        });
+        if (res) showToast('Dia enviado.');
+      });
+
+      document.getElementById('btn-supa-pull').addEventListener('click', async () => {
+        const rows = await supabaseRequest('nutri_daily_logs?select=log_date,water_ml,meals_done,supps_done&order=log_date.desc&limit=120', 'GET');
+        if (Array.isArray(rows)) {
+          rows.forEach(r => {
+            state.history[r.log_date] = { date: r.log_date, waterMl: r.water_ml || 0, mealsDone: r.meals_done || {}, suppsDone: r.supps_done || {} };
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderHistorico();
+          showToast(`${rows.length} dia(s) baixado(s).`);
+        }
+      });
+
+      document.getElementById('btn-supa-sql').addEventListener('click', () => {
+        const sql = `create table nutri_daily_logs (\n  log_date date primary key,\n  water_ml int default 0,\n  meals_done jsonb default '{}',\n  supps_done jsonb default '{}',\n  updated_at timestamptz default now()\n);\nalter table nutri_daily_logs enable row level security;`;
+        openModal(
+          'Supabase SQL Editor',
+          'Tabela para histórico mensal',
+          `<pre class="overflow-x-auto rounded-md border border-[#2c2c27] bg-[#141412] p-3 font-mono text-[11px] text-[#9dc4a3]">${sql}</pre>
+           <button id="copy-sql-btn" class="mt-3 w-full rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110]">Copiar SQL</button>`
+        );
+        document.getElementById('copy-sql-btn').onclick = () => copyTextSafe(sql);
+      });
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-overlay').addEventListener('click', e => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
