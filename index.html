@@ -476,7 +476,7 @@
           </div>
 
           <div class="mt-2 flex items-center justify-between">
-            <span id="supa-status" class="font-mono text-[10px] text-[#78746c]">Não conectado</span>
+            <span id="supa-status" class="font-mono text-[10px] text-[#78746c]">Sync automático ativo após login</span>
           </div>
         </div>
       </div>
@@ -773,9 +773,79 @@
       };
     }
 
-    function saveState() {
+    function saveState(skipCloudPush = false) {
       syncTodayToHistory();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!skipCloudPush && state.supabase && state.supabase.accessToken) {
+        scheduleAutoPush(todayIso());
+      }
+    }
+
+    let __pushTimers = {};
+    function setSyncStatus(txt) {
+      const el = document.getElementById('supa-status');
+      if (el) el.textContent = txt;
+    }
+
+    function nowClock() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function scheduleAutoPush(dateStr) {
+      if (!state.supabase || !state.supabase.accessToken) return;
+      setSyncStatus('Sincronizando...');
+      clearTimeout(__pushTimers[dateStr]);
+      __pushTimers[dateStr] = setTimeout(() => {
+        pushDayToSupabase(dateStr, true);
+      }, 700);
+    }
+
+    async function pushDayToSupabase(dateStr, silent = false) {
+      const rec = state.history[dateStr];
+      if (!rec) return null;
+      const res = await supabaseRequest('nutri_daily_logs?on_conflict=user_id,log_date', 'POST', {
+        log_date: dateStr,
+        water_ml: Number(rec.waterMl) || 0,
+        meals_done: rec.mealsDone || {},
+        supps_done: rec.suppsDone || {},
+      });
+      if (res) {
+        setSyncStatus(`Sincronizado às ${nowClock()}`);
+        if (!silent) showToast('Dia enviado.');
+      } else {
+        setSyncStatus('Falha ao sincronizar (salvo local)');
+      }
+      return res;
+    }
+
+    async function pullFromSupabase(silent = false) {
+      if (!state.supabase || !state.supabase.accessToken) return null;
+      setSyncStatus('Buscando nuvem...');
+      const rows = await supabaseRequest('nutri_daily_logs?select=log_date,water_ml,meals_done,supps_done&order=log_date.desc&limit=120', 'GET');
+      if (Array.isArray(rows)) {
+        const today = todayIso();
+        rows.forEach(r => {
+          state.history[r.log_date] = {
+            date: r.log_date,
+            waterMl: r.water_ml || 0,
+            mealsDone: r.meals_done || {},
+            suppsDone: r.supps_done || {},
+          };
+        });
+        if (state.history[today]) {
+          state.waterMl = state.history[today].waterMl;
+          state.mealsDone = { ...state.mealsDone, ...(state.history[today].mealsDone || {}) };
+          state.suppsDone = { ...state.suppsDone, ...(state.history[today].suppsDone || {}) };
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderAll();
+        setSyncStatus(`Sincronizado às ${nowClock()}`);
+        if (!silent) showToast(`${rows.length} dia(s) baixado(s).`);
+        return rows;
+      }
+      setSyncStatus('Offline (usando dados locais)');
+      return null;
     }
 
     function showToast(msg) {
@@ -1261,6 +1331,7 @@
           state.mealsDone = { ...newMeals };
         }
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (state.supabase && state.supabase.accessToken) scheduleAutoPush(dateStr);
         closeModal();
         renderAll();
         showToast('Registro atualizado.');
@@ -1412,7 +1483,7 @@ create policy "delete_own_logs" on nutri_daily_logs
           state.supabase.userEmail = (data.user && data.user.email) || payload.email || '';
           state.supabase.userId = (data.user && data.user.id) || '';
         }
-        saveState();
+        saveState(true);
         renderHistorico();
         return data;
       } catch (e) {
@@ -1706,7 +1777,8 @@ create policy "delete_own_logs" on nutri_daily_logs
         const data = await supabaseAuth('token?grant_type=password', { email, password });
         if (data && data.access_token) {
           document.getElementById('supa-password').value = '';
-          showToast('Login realizado.');
+          await pullFromSupabase(true);
+          showToast('Login feito e histórico sincronizado.');
         }
       });
 
@@ -1732,24 +1804,11 @@ create policy "delete_own_logs" on nutri_daily_logs
 
       document.getElementById('btn-supa-push').addEventListener('click', async () => {
         syncTodayToHistory();
-        const today = todayIso();
-        const rec = state.history[today];
-        const res = await supabaseRequest('nutri_daily_logs?on_conflict=user_id,log_date', 'POST', {
-          log_date: today, water_ml: rec.waterMl, meals_done: rec.mealsDone, supps_done: rec.suppsDone,
-        });
-        if (res) showToast('Dia enviado com RLS.');
+        await pushDayToSupabase(todayIso(), false);
       });
 
       document.getElementById('btn-supa-pull').addEventListener('click', async () => {
-        const rows = await supabaseRequest('nutri_daily_logs?select=log_date,water_ml,meals_done,supps_done&order=log_date.desc&limit=120', 'GET');
-        if (Array.isArray(rows)) {
-          rows.forEach(r => {
-            state.history[r.log_date] = { date: r.log_date, waterMl: r.water_ml || 0, mealsDone: r.meals_done || {}, suppsDone: r.supps_done || {} };
-          });
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          renderHistorico();
-          showToast(`${rows.length} dia(s) baixado(s).`);
-        }
+        await pullFromSupabase(false);
       });
 
       document.getElementById('btn-supa-sql').addEventListener('click', () => {
@@ -1768,6 +1827,9 @@ create policy "delete_own_logs" on nutri_daily_logs
       });
 
       renderAll();
+      if (state.supabase && state.supabase.accessToken) {
+        pullFromSupabase(true);
+      }
     });
   </script>
 </body>
