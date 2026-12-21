@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./backend
+    container_name: diario-backend
+    environment:
+      - SQLITE_PATH=/app/data/diario.db
+      - CORS_ORIGINS=http://localhost,http://localhost:8080,http://localhost:3000
+    volumes:
+      - diario_data:/app/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: diario-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  diario_data:
