@@ -1,4 +1,4 @@
-# Diário Alimentar — Arquitetura Full-Stack (Débora Barbosa v3)
+# Diário Alimentar
 
 Backend REST em **FastAPI + SQLite** separado do frontend estático (**HTML/CSS/JS modular + Chart.js**), pronto para rodar com Docker Compose ou localmente.
 
