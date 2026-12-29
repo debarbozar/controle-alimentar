@@ -6,7 +6,7 @@
   <title>Diário Alimentar — Débora Barbosa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -16,8 +16,8 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['Fraunces', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Outfit', '"DM Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
           },
           colors: {
@@ -332,9 +332,10 @@
 
     /* Smooth typography & extra micro-animations */
     body {
-      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
+    .font-serif { letter-spacing: -0.02em; }
     .card {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     }
@@ -596,6 +597,60 @@
         animation: none !important;
       }
     }
+
+    /* Mobile browser ergonomics */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      main {
+        padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important;
+      }
+      .mobile-sheet {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        border-top-left-radius: 1rem !important;
+        border-top-right-radius: 1rem !important;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important;
+        animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      #shopping-sectors-grid label,
+      #shopping-sectors-grid button {
+        min-height: 44px;
+      }
+      #cockpit-meals-list button,
+      #supplements-list button {
+        min-height: 50px;
+      }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.8; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    #mobile-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .mnav-btn.is-active {
+      color: #739e7a !important;
+    }
+    html.theme-pastel .mnav-btn.is-active {
+      color: #4f7e57 !important;
+    }
+    .mnav-btn.is-active .mnav-dot {
+      opacity: 1;
+    }
+    html.theme-pastel #mobile-bottom-nav {
+      background-color: rgba(255, 253, 249, 0.96) !important;
+      border-top-color: #e5dccf !important;
+    }
+    /* Soft breathing dot for sync indicator */
+    .sync-pulse {
+      animation: syncPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-[#d97745]/30 selection:text-[#f2f0ea]">
@@ -773,7 +828,7 @@
       <div class="flex flex-wrap items-baseline justify-between gap-3 py-4">
         <div>
           <h1 class="font-serif text-xl font-normal tracking-tight text-[#f2f0ea] sm:text-2xl">
-            Diário alimentar <span class="text-[#78746c]">—</span> <span class="italic text-[#c9c5bc]">Débora Barbosa</span>
+            Diário alimentar <span class="text-[#78746c]">—</span> <span class="font-normal text-[#c9c5bc]">Débora Barbosa</span>
           </h1>
           <p class="mt-0.5 text-xs text-[#9c988f]">
             Plano v3 · Mayara Oliveira (<span class="font-mono text-[#c9c5bc]">CRN3 41416</span> · @bruma.nutri)
@@ -781,6 +836,10 @@
         </div>
 
         <div class="flex items-center gap-3 text-xs">
+          <span id="hdr-sync-wrap" class="inline-flex items-center gap-1.5 rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[10px] text-[#9c988f]" title="Status de sincronização">
+            <span id="hdr-sync-dot" class="h-1.5 w-1.5 rounded-full bg-[#8d8980]"></span>
+            <span id="hdr-sync-txt">Local</span>
+          </span>
           <span id="hdr-water" class="tabular hidden font-mono text-[#9c988f] sm:inline">0 / 2500 ml</span>
           <span id="hdr-user" class="hidden font-mono text-[11px] text-[#8d8980] md:inline"></span>
           <button id="btn-theme-toggle" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-[#3a3a33] bg-[#1b1b18] px-2.5 py-1.5 text-xs text-[#e6e3db] transition hover:border-[#6e6b62]" title="Alternar modo claro/escuro">
@@ -798,7 +857,7 @@
       </div>
 
       <!-- Underline Navigation -->
-      <nav id="main-nav" class="nav-scroll -mb-px flex gap-5 overflow-x-auto" aria-label="Navegação principal">
+      <nav id="main-nav" class="nav-scroll -mb-px hidden gap-5 overflow-x-auto md:flex" aria-label="Navegação principal">
         <button data-tab="cockpit" class="nav-btn tab-active shrink-0 pb-3 text-xs font-medium">Hoje</button>
         <button data-tab="cardapio" class="nav-btn shrink-0 pb-3 text-xs font-medium">Cardápio <span class="ml-1 font-mono text-[10px] text-[#78746c]">25</span></button>
         <button data-tab="lab" class="nav-btn shrink-0 pb-3 text-xs font-medium">Ideias extras <span class="ml-1 font-mono text-[10px] text-[#c2a85b]">10</span></button>
@@ -934,6 +993,35 @@
           </div>
         </div>
       </div>
+
+
+          <!-- Cantinho da Jacada (sem culpa!) -->
+          <div class="card rounded-lg p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-serif text-lg font-normal text-[#f2f0ea]">Cantinho da jacada</h3>
+                <p class="mt-0.5 text-[11px] text-[#8d8980]">Sem culpa, sem jejum e sem compensação — só sinceridade.</p>
+              </div>
+              <span id="jacada-week-badge" class="shrink-0 rounded-full border border-[#2c2c27] bg-[#151513] px-2.5 py-1 font-mono text-[10px] text-[#c47b8c]">0/sem</span>
+            </div>
+
+            <div class="mt-3 flex flex-wrap gap-1.5" id="jacada-chips">
+              <button type="button" data-jacada-tag="Pizza" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#d97745]">Pizza</button>
+              <button type="button" data-jacada-tag="Hambúrguer" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#d97745]">Hambúrguer</button>
+              <button type="button" data-jacada-tag="Doce / Chocolate" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#c47b8c]">Doce</button>
+              <button type="button" data-jacada-tag="Sorvete" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#c47b8c]">Sorvete</button>
+              <button type="button" data-jacada-tag="Salgado / Fritura" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#c2a85b]">Fritura</button>
+              <button type="button" data-jacada-tag="Bebida / Drink" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#9f8bb5]">Drink</button>
+              <button type="button" data-jacada-tag="Outro" class="jacada-chip rounded-full border border-[#2c2c27] bg-[#181816] px-2.5 py-1 text-[11px] text-[#c9c5bc] hover:border-[#739e7a]">Outro</button>
+            </div>
+
+            <form id="jacada-form" class="mt-3 flex gap-2">
+              <input id="jacada-note" type="text" placeholder="O que rolou? (ex.: 2 fatias com amigos)" class="min-w-0 flex-1 rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#c47b8c]" />
+              <button type="submit" class="shrink-0 rounded-md border border-[#3a3a33] bg-[#20201d] px-3 py-2 text-xs text-[#f2f0ea] hover:border-[#c47b8c]">Confessar</button>
+            </form>
+
+            <div id="jacada-list" class="mt-3 space-y-1.5"></div>
+          </div>
 
       <!-- Código de cores horizontal index -->
       <div class="border-t border-[#262622] pt-8">
@@ -1205,6 +1293,7 @@
           <button data-shop-filter="all" class="shop-filter-btn pill-active rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#a09c93]">Todos</button>
           <button data-shop-filter="Comprar" class="shop-filter-btn rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#d97745]">Comprar (<span id="cnt-buy">0</span>)</button>
           <button data-shop-filter="Em estoque" class="shop-filter-btn rounded-md border border-[#2c2c27] bg-[#181816] px-3 py-1.5 text-xs text-[#739e7a]">Em estoque (<span id="cnt-stock">0</span>)</button>
+          <button id="btn-shop-only-missing" type="button" class="rounded-md border border-[#2c2c27] bg-[#151513] px-3 py-1.5 text-xs text-[#c9c5bc] hover:border-[#d97745]">Só o que falta</button>
         </div>
 
         <form id="add-shop-form" class="flex gap-2">
@@ -1376,14 +1465,14 @@
             </div>
             <div>
               <label for="bike-duration" class="mb-1 block text-[11px] text-[#8d8980]">Tempo (HH:MM:SS)</label>
-              <input id="bike-duration" type="text" placeholder="00:30:00" required class="w-full rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#739e7a]" />
+              <input id="bike-duration" type="text" inputmode="numeric" maxlength="8" placeholder="00:30:00" required class="w-full rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#739e7a]" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="bike-distance" class="mb-1 block text-[11px] text-[#8d8980]">Distância (km)</label>
-              <input id="bike-distance" type="number" step="0.01" min="0.01" placeholder="10.00" required class="w-full rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#739e7a]" />
+              <input id="bike-distance" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="10.00" required class="w-full rounded-md border border-[#2c2c27] bg-[#141412] px-3 py-2 font-mono text-xs text-[#f2f0ea] placeholder-[#6f6c64] outline-none focus:border-[#739e7a]" />
             </div>
             <div>
               <span class="mb-1 block text-[11px] text-[#8d8980]">Velocidade estimada</span>
@@ -1447,9 +1536,39 @@
 
   </main>
 
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 flex items-stretch justify-around border-t border-[#2c2c27] bg-[#181816]/95 backdrop-blur md:hidden" aria-label="Navegação mobile">
+    <button type="button" data-mnav="cockpit" class="mnav-btn is-active flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium text-[#9c988f]">
+      <i data-lucide="home" class="h-4 w-4"></i>
+      <span>Hoje</span>
+      <span class="mnav-dot h-1 w-1 rounded-full bg-current opacity-0"></span>
+    </button>
+    <button type="button" data-mnav="cardapio" class="mnav-btn flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium text-[#9c988f]">
+      <i data-lucide="utensils" class="h-4 w-4"></i>
+      <span>Cardápio</span>
+      <span class="mnav-dot h-1 w-1 rounded-full bg-current opacity-0"></span>
+    </button>
+    <button type="button" data-mnav="bike" class="mnav-btn flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium text-[#9c988f]">
+      <i data-lucide="bike" class="h-4 w-4"></i>
+      <span>Bike</span>
+      <span class="mnav-dot h-1 w-1 rounded-full bg-current opacity-0"></span>
+    </button>
+    <button type="button" data-mnav="compras" class="mnav-btn flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium text-[#9c988f]">
+      <i data-lucide="shopping-basket" class="h-4 w-4"></i>
+      <span>Compras</span>
+      <span class="mnav-dot h-1 w-1 rounded-full bg-current opacity-0"></span>
+    </button>
+    <button type="button" id="btn-mnav-more" class="mnav-btn flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium text-[#9c988f]">
+      <i data-lucide="menu" class="h-4 w-4"></i>
+      <span>Mais</span>
+      <span class="mnav-dot h-1 w-1 rounded-full bg-current opacity-0"></span>
+    </button>
+  </nav>
+
   <!-- Modal -->
-  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
-    <div id="modal-box" class="card fade-in w-full max-w-md rounded-lg p-6 shadow-2xl">
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4">
+    <div id="modal-box" class="card mobile-sheet fade-in w-full max-w-md rounded-lg p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
           <p id="modal-kicker" class="text-[11px] text-[#8d8980]">Ação</p>
@@ -1585,6 +1704,7 @@
         history: {},
         bikeGoalKm: DEFAULT_BIKE_GOAL_KM,
         bikeRides: JSON.parse(JSON.stringify(DEFAULT_BIKE_RIDES)),
+        offPlanLogs: [],
         supabase: { url: '', key: '', accessToken: '', refreshToken: '', userEmail: '', userId: '' },
       };
       try {
@@ -1601,6 +1721,7 @@
           history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
           bikeGoalKm: Number(parsed.bikeGoalKm) > 0 ? Number(parsed.bikeGoalKm) : DEFAULT_BIKE_GOAL_KM,
           bikeRides: Array.isArray(parsed.bikeRides) ? parsed.bikeRides : JSON.parse(JSON.stringify(DEFAULT_BIKE_RIDES)),
+          offPlanLogs: Array.isArray(parsed.offPlanLogs) ? parsed.offPlanLogs : [],
           supabase: parsed.supabase && typeof parsed.supabase === 'object' ? parsed.supabase : { url: '', key: '' },
         };
         if (merged.lastActiveDate !== today) {
@@ -1657,6 +1778,25 @@
     function setSyncStatus(txt) {
       const el = document.getElementById('supa-status');
       if (el) el.textContent = txt;
+      const dot = document.getElementById('hdr-sync-dot');
+      const htxt = document.getElementById('hdr-sync-txt');
+      if (!dot || !htxt) return;
+      const low = String(txt || '').toLowerCase();
+      dot.classList.remove('sync-pulse');
+      if (low.includes('sincronizando') || low.includes('buscando')) {
+        dot.style.background = '#c2a85b';
+        dot.classList.add('sync-pulse');
+        htxt.textContent = 'Sincronizando...';
+      } else if (low.includes('sincronizado')) {
+        dot.style.background = '#739e7a';
+        htxt.textContent = 'Salvo';
+      } else if (low.includes('offline') || low.includes('falha')) {
+        dot.style.background = '#c47b8c';
+        htxt.textContent = 'Offline';
+      } else {
+        dot.style.background = '#8d8980';
+        htxt.textContent = state.supabase && state.supabase.accessToken ? 'Conectado' : 'Local';
+      }
     }
 
     function nowClock() {
@@ -1757,6 +1897,12 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('tab-active', btn.dataset.tab === tab);
       });
+      const moreTabs = ['lab', 'planejador', 'frutas', 'historico'];
+      document.querySelectorAll('[data-mnav]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.mnav === tab);
+      });
+      const moreBtn = document.getElementById('btn-mnav-more');
+      if (moreBtn) moreBtn.classList.toggle('is-active', moreTabs.includes(tab));
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2934,6 +3080,57 @@ create policy "delete_own_rides" on bike_rides
       [ic1, ic2].forEach(ic => { if (ic) { ic.classList.remove('theme-spin'); void ic.offsetWidth; ic.classList.add('theme-spin'); } });
     }
 
+
+    // =========================================================================
+    // CANTINHO DA JACADA (SEM CULPA!)
+    // =========================================================================
+    let selectedJacadaTag = 'Pizza';
+    const JACADA_REPLIES = [
+      'Anotado! Vida real segue normal.',
+      'Tudo certo — nada de jejum nem culpa.',
+      'Registrado com sinceridade. Próxima refeição normal!',
+      'Acontece nas melhores famílias!'
+    ];
+
+    function renderJacada() {
+      const listEl = document.getElementById('jacada-list');
+      const badgeEl = document.getElementById('jacada-week-badge');
+      if (!listEl || !badgeEl) return;
+
+      document.querySelectorAll('.jacada-chip').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.dataset.jacadaTag === selectedJacadaTag);
+      });
+
+      const logs = Array.isArray(state.offPlanLogs) ? state.offPlanLogs : [];
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const weekCount = logs.filter(x => (x.ts || 0) >= sevenDaysAgo).length;
+      badgeEl.textContent = `${weekCount}/sem`;
+
+      const recent = logs.slice(0, 4);
+      if (!recent.length) {
+        listEl.innerHTML = '<p class="py-1 text-[11px] text-[#78746c]">Nenhuma confissão por enquanto.</p>';
+        return;
+      }
+      listEl.innerHTML = recent.map(item => `
+        <div class="flex items-center justify-between gap-2 rounded-md border border-[#262622] bg-[#151513] px-3 py-2 text-[11px]">
+          <div class="min-w-0">
+            <span class="font-medium text-[#c47b8c]">${escapeHtml(item.tag)}</span>
+            <span class="mx-1 text-[#5f5d55]">·</span>
+            <span class="text-[#c9c5bc]">${escapeHtml(item.note || 'Sem detalhes')}</span>
+            <span class="ml-1.5 font-mono text-[10px] text-[#78746c]">${formatDateBr(item.date).slice(0, 5)}</span>
+          </div>
+          <button type="button" data-del-jacada="${escapeHtml(item.id)}" class="shrink-0 text-[10px] text-[#78746c] hover:text-[#c47b8c]" aria-label="Remover">×</button>
+        </div>`).join('');
+
+      listEl.querySelectorAll('[data-del-jacada]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.offPlanLogs = state.offPlanLogs.filter(x => x.id !== btn.dataset.delJacada);
+          saveState();
+          renderJacada();
+        });
+      });
+    }
+
     function renderAll() {
       renderCockpit();
       renderCardapio();
@@ -2943,6 +3140,7 @@ create policy "delete_own_rides" on bike_rides
       renderCompras();
       renderHistorico();
       renderBike();
+      renderJacada();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3204,6 +3402,7 @@ create policy "delete_own_rides" on bike_rides
             if (Array.isArray(data.shopping)) state.shopping = data.shopping;
             if (Array.isArray(data.bikeRides)) state.bikeRides = data.bikeRides;
             if (Number(data.bikeGoalKm) > 0) state.bikeGoalKm = Number(data.bikeGoalKm);
+            if (Array.isArray(data.offPlanLogs)) state.offPlanLogs = data.offPlanLogs;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
             renderAll();
             showToast('Backup importado.');
@@ -3322,6 +3521,74 @@ create policy "delete_own_rides" on bike_rides
            <button id="copy-sql-btn" class="mt-3 w-full rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110]">Copiar SQL completo</button>`
         );
         document.getElementById('copy-sql-btn').onclick = () => copyTextSafe(SUPA_SQL);
+      });
+
+
+      // Mobile bottom nav
+      document.querySelectorAll('[data-mnav]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.mnav));
+      });
+      document.getElementById('btn-mnav-more').addEventListener('click', () => {
+        openModal(
+          'Navegação',
+          'Mais seções',
+          `<div class="grid grid-cols-2 gap-2.5">
+             <button data-more-tab="lab" class="rounded-lg border border-[#2c2c27] bg-[#181816] px-4 py-3 text-left text-xs text-[#f2f0ea] hover:border-[#c2a85b]">Ideias extras</button>
+             <button data-more-tab="planejador" class="rounded-lg border border-[#2c2c27] bg-[#181816] px-4 py-3 text-left text-xs text-[#f2f0ea] hover:border-[#739e7a]">Semana</button>
+             <button data-more-tab="frutas" class="rounded-lg border border-[#2c2c27] bg-[#181816] px-4 py-3 text-left text-xs text-[#f2f0ea] hover:border-[#d97745]">Frutas &amp; guia</button>
+             <button data-more-tab="historico" class="rounded-lg border border-[#2c2c27] bg-[#181816] px-4 py-3 text-left text-xs text-[#f2f0ea] hover:border-[#6c96b2]">Histórico</button>
+           </div>`
+        );
+        document.querySelectorAll('[data-more-tab]').forEach(b => {
+          b.onclick = () => { closeModal(); switchTab(b.dataset.moreTab); };
+        });
+      });
+
+      // Close modal with Escape key
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // Auto-mask HH:MM:SS on bike-duration (digits only -> 00:31:37)
+      document.getElementById('bike-duration').addEventListener('input', e => {
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+        let formatted = digits;
+        if (digits.length > 4) formatted = `${digits.slice(0,2)}:${digits.slice(2,4)}:${digits.slice(4)}`;
+        else if (digits.length > 2) formatted = `${digits.slice(0,2)}:${digits.slice(2)}`;
+        if (e.target.value !== formatted) e.target.value = formatted;
+        updateBikeSpeedPreview();
+      });
+
+      // "Só o que falta" quick toggle in Compras
+      document.getElementById('btn-shop-only-missing').addEventListener('click', () => {
+        ui.shopFilter = ui.shopFilter === 'Comprar' ? 'all' : 'Comprar';
+        renderCompras();
+        document.getElementById('btn-shop-only-missing').classList.toggle('pill-active', ui.shopFilter === 'Comprar');
+      });
+
+      // Cantinho da Jacada events
+      document.querySelectorAll('.jacada-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedJacadaTag = btn.dataset.jacadaTag;
+          renderJacada();
+        });
+      });
+      document.getElementById('jacada-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const noteInp = document.getElementById('jacada-note');
+        const note = noteInp.value.trim();
+        state.offPlanLogs = Array.isArray(state.offPlanLogs) ? state.offPlanLogs : [];
+        state.offPlanLogs.unshift({
+          id: 'jac_' + Date.now(),
+          date: todayIso(),
+          ts: Date.now(),
+          tag: selectedJacadaTag,
+          note
+        });
+        noteInp.value = '';
+        saveState();
+        renderJacada();
+        showToast(JACADA_REPLIES[Math.floor(Math.random() * JACADA_REPLIES.length)]);
       });
 
       document.getElementById('modal-close').addEventListener('click', closeModal);
