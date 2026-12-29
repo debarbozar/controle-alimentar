@@ -459,6 +459,143 @@
     @media (prefers-reduced-motion: reduce) {
       .login-fruit, .login-fruit-blink { animation: none !important; }
     }
+
+    /* Smooth color transition on theme toggle + icon spin */
+    html, body, .card, header, input, select {
+      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.2s ease;
+    }
+    .theme-spin {
+      animation: themeSpin 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes themeSpin {
+      0% { transform: rotate(-90deg) scale(0.75); opacity: 0.5; }
+      100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    /* Animated water cup wave + bubbles */
+    .water-cup-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, rgba(125, 178, 207, 0.85) 0%, rgba(92, 146, 178, 0.96) 100%);
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .water-wave-crest {
+      position: absolute;
+      left: -50%;
+      top: -6px;
+      width: 200%;
+      height: 10px;
+      background: radial-gradient(circle at 12px 10px, transparent 6px, rgba(154, 202, 226, 0.72) 6.5px);
+      background-size: 24px 10px;
+      animation: waveSlide 2.6s linear infinite;
+    }
+    @keyframes waveSlide {
+      from { transform: translateX(0); }
+      to { transform: translateX(24px); }
+    }
+    .water-bubble {
+      position: absolute;
+      bottom: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.55);
+      animation: bubbleRise 2.4s ease-in infinite;
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(-48px) scale(1.1); opacity: 0; }
+    }
+
+    /* Animated strikethrough for checked meals & supplements */
+    .strike-anim {
+      position: relative;
+      display: inline-block;
+    }
+    .strike-anim::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      height: 1.5px;
+      background: currentColor;
+      opacity: 0.55;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .strike-anim.is-done::after {
+      transform: scaleX(1);
+    }
+
+    /* Bike parallax scenery (clouds + soft hills + waving flag) */
+    .bike-track {
+      height: 78px !important;
+    }
+    .bike-cloud {
+      position: absolute;
+      opacity: 0.6;
+      animation: cloudDrift 14s linear infinite;
+    }
+    .bike-cloud-2 {
+      animation-duration: 19s;
+      animation-delay: -6s;
+      opacity: 0.45;
+    }
+    @keyframes cloudDrift {
+      from { transform: translateX(460px); }
+      to { transform: translateX(-90px); }
+    }
+    .bike-hills {
+      position: absolute;
+      left: 0;
+      bottom: 5px;
+      width: 200%;
+      height: 30px;
+      opacity: 0.35;
+      background-repeat: repeat-x;
+      background-size: 220px 30px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='30' viewBox='0 0 220 30'%3E%3Cpath d='M0 30 Q35 6 70 30 Q120 0 170 30 Q195 14 220 30 Z' fill='%237eaa87'/%3E%3C/svg%3E");
+      animation: hillsDrift 9s linear infinite;
+    }
+    html.dark .bike-hills {
+      opacity: 0.22;
+    }
+    @keyframes hillsDrift {
+      from { transform: translateX(0); }
+      to { transform: translateX(-220px); }
+    }
+    .bike-flag-wave {
+      transform-origin: 2px 4px;
+      animation: flagWave 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes flagWave {
+      from { transform: skewY(-6deg) scaleX(0.95); }
+      to { transform: skewY(8deg) scaleX(1.04); }
+    }
+    .bike-stage.is-sprint .bike-hills { animation-duration: 2.6s; }
+    .bike-stage.is-sprint .bike-cloud { animation-duration: 4.5s; }
+    .bike-stage.is-paused .bike-hills,
+    .bike-stage.is-paused .bike-cloud,
+    .bike-stage.is-paused .bike-flag-wave { animation-play-state: paused; }
+
+    /* Roulette spinning card highlight */
+    .roulette-slot {
+      min-height: 76px;
+      transition: transform 0.08s ease;
+    }
+    .roulette-land {
+      animation: checkPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .water-wave-crest, .water-bubble, .bike-cloud, .bike-hills, .bike-flag-wave, .theme-spin {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-[#d97745]/30 selection:text-[#f2f0ea]">
@@ -687,11 +824,21 @@
           <!-- Water minimal tracker -->
           <div class="card rounded-lg p-6">
             <div class="flex items-start justify-between gap-4">
-              <div>
-                <p class="flex items-center gap-1.5 text-xs text-[#9c988f]"><svg class="water-drop-anim h-3.5 w-3.5 text-[#6c96b2]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Água hoje</p>
-                <div class="mt-1 flex items-baseline gap-2">
-                  <span id="water-liters" class="tabular font-serif text-4xl font-normal text-[#f2f0ea]">0,0</span>
-                  <span class="text-sm text-[#78746c]">de 2,5 L</span>
+              <div class="flex items-center gap-4">
+                <div class="relative h-16 w-12 shrink-0 overflow-hidden rounded-b-xl rounded-t-md border-2 border-[#6c96b2]/60 bg-[#151513]/40" aria-hidden="true">
+                  <div id="water-cup-fill" class="water-cup-fill" style="height: 0%">
+                    <div class="water-wave-crest"></div>
+                    <span class="water-bubble left-2 h-1.5 w-1.5" style="animation-delay:0s"></span>
+                    <span class="water-bubble left-6 h-1 w-1" style="animation-delay:0.9s"></span>
+                    <span class="water-bubble left-8 h-1.5 w-1.5" style="animation-delay:1.6s"></span>
+                  </div>
+                </div>
+                <div>
+                  <p class="flex items-center gap-1.5 text-xs text-[#9c988f]"><svg class="water-drop-anim h-3.5 w-3.5 text-[#6c96b2]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Água hoje</p>
+                  <div class="mt-1 flex items-baseline gap-2">
+                    <span id="water-liters" class="tabular font-serif text-4xl font-normal text-[#f2f0ea]">0,0</span>
+                    <span class="text-sm text-[#78746c]">de 2,5 L</span>
+                  </div>
                 </div>
               </div>
               <button id="btn-water-reset" type="button" class="text-xs text-[#78746c] underline-offset-4 transition hover:text-[#f2f0ea] hover:underline">
@@ -718,9 +865,16 @@
 
           <!-- Daily Meals List -->
           <div class="card rounded-lg p-6">
-            <div class="flex items-baseline justify-between">
+            <div class="flex items-center justify-between">
               <h2 class="font-serif text-xl font-normal text-[#f2f0ea]">Refeições do dia</h2>
-              <span id="meals-done-badge" class="tabular font-mono text-xs text-[#9c988f]">0/5</span>
+              <div class="flex items-center gap-2">
+                <svg class="h-8 w-8 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" class="text-[#262622]" stroke-width="3.5" />
+                  <circle id="meals-ring-bar" cx="18" cy="18" r="14" fill="none" stroke="#739e7a" stroke-width="3.5" stroke-linecap="round"
+                    stroke-dasharray="87.96" stroke-dashoffset="87.96" style="transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);" />
+                </svg>
+                <span id="meals-done-badge" class="tabular font-mono text-xs text-[#9c988f]">0/5</span>
+              </div>
             </div>
             <div id="cockpit-meals-list" class="mt-4 divide-y divide-[#262622]"></div>
           </div>
@@ -1101,8 +1255,24 @@
 
           <div id="bike-stage" class="bike-stage mt-4">
             <div class="bike-track">
+              <!-- Parallax clouds -->
+              <svg class="bike-cloud top-2 left-0 h-4 w-10 text-[#9c988f]" viewBox="0 0 48 20" fill="currentColor" aria-hidden="true">
+                <path d="M12 18h24a7 7 0 0 0 1-13.9A9 9 0 0 0 20 6a6 6 0 0 0-8 12z"/>
+              </svg>
+              <svg class="bike-cloud bike-cloud-2 top-5 left-0 h-3.5 w-9 text-[#9c988f]" viewBox="0 0 48 20" fill="currentColor" aria-hidden="true">
+                <path d="M12 18h24a7 7 0 0 0 1-13.9A9 9 0 0 0 20 6a6 6 0 0 0-8 12z"/>
+              </svg>
+              <!-- Parallax hills -->
+              <div class="bike-hills" aria-hidden="true"></div>
               <div class="bike-road-dashes"></div>
-              <span class="absolute bottom-2 right-1 font-mono text-[9px] text-[#6f6c64]">META</span>
+              <!-- Waving finish flag -->
+              <div class="absolute bottom-[5px] right-2 flex flex-col items-center" aria-hidden="true">
+                <svg width="16" height="26" viewBox="0 0 16 26" fill="none">
+                  <line x1="2" y1="2" x2="2" y2="25" stroke="#8d8980" stroke-width="1.5" stroke-linecap="round"/>
+                  <path class="bike-flag-wave" d="M2 3 L14 6 L2 11 Z" fill="#739e7a"/>
+                </svg>
+                <span class="mt-0.5 font-mono text-[8px] leading-none text-[#6f6c64]">META</span>
+              </div>
               <div id="bike-rider-pos" class="bike-rider-pos" style="left: 10%;">
                 <div class="bike-bob">
                   <svg width="56" height="36" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bicicleta em movimento">
@@ -1601,6 +1771,8 @@
 
       document.getElementById('water-liters').textContent = (ml / 1000).toFixed(1).replace('.', ',');
       document.getElementById('water-bar').style.width = pct + '%';
+      const cupEl = document.getElementById('water-cup-fill');
+      if (cupEl) cupEl.style.height = Math.min(100, pct) + '%';
       document.getElementById('hdr-water').textContent = `${ml} / ${goal} ml`;
       document.getElementById('water-status-msg').textContent = ml >= goal
         ? 'Meta de 2,5 L atingida.'
@@ -1622,6 +1794,11 @@
 
       const doneCount = MEAL_ORDER.filter(m => state.mealsDone[m]).length;
       document.getElementById('meals-done-badge').textContent = `${doneCount}/5`;
+      const ringEl = document.getElementById('meals-ring-bar');
+      if (ringEl) {
+        const circ = 87.96;
+        ringEl.style.strokeDashoffset = String(circ * (1 - doneCount / 5));
+      }
 
       const mealsEl = document.getElementById('cockpit-meals-list');
       mealsEl.innerHTML = MEAL_ORDER.map(m => {
@@ -1632,7 +1809,7 @@
             <div class="flex items-center gap-3">
               <span class="h-2 w-2 rounded-full" style="background:${meta.color}"></span>
               <div>
-                <p class="text-sm ${checked ? 'text-[#78746c] line-through' : 'text-[#f2f0ea]'}">${m}</p>
+                <p class="text-sm ${checked ? 'text-[#78746c]' : 'text-[#f2f0ea]'}"><span class="strike-anim ${checked ? 'is-done' : ''}">${m}</span></p>
                 <p class="text-[11px] text-[#78746c]">${meta.horario}</p>
               </div>
             </div>
@@ -1644,9 +1821,15 @@
       mealsEl.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
           const m = btn.dataset.toggleMeal;
+          const prevDone = MEAL_ORDER.filter(x => state.mealsDone[x]).length;
           state.mealsDone[m] = !state.mealsDone[m];
           saveState();
           renderCockpit();
+          const nowDone = MEAL_ORDER.filter(x => state.mealsDone[x]).length;
+          if (nowDone === 5 && prevDone < 5) {
+            launchPastelConfetti();
+            showToast('Dia completo — 5/5 refeições!');
+          }
         });
       });
 
@@ -1832,25 +2015,54 @@
       });
     }
 
+    let __rouletteTimer = null;
     function openRoulette(onlyLab = false) {
       const pool = onlyLab ? LAB_SUGGESTIONS : [...MENU_ITEMS.filter(x => x.meal !== 'Sobremesa'), ...LAB_SUGGESTIONS];
+      if (!pool.length) return;
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      const accent = pick.isNew ? '#c2a85b' : MEAL_META[pick.meal].color;
+      clearTimeout(__rouletteTimer);
       openModal(
-        pick.isNew ? 'Sugestão extra' : 'Opção da planilha',
-        pick.name,
-        `<div class="space-y-3">
-           <p class="text-xs" style="color:${accent}">${pick.meal} · <span class="text-[#8d8980]">${pick.profile}</span></p>
-           <ul class="space-y-1 text-xs text-[#d9d5cc]">${pick.ingredients.map(ing => `<li>· ${ing}</li>`).join('')}</ul>
-           <p class="border-t border-[#262622] pt-2.5 text-[11px] text-[#8d8980]">${pick.tip}</p>
-           <div class="flex gap-2 pt-2">
-             <button id="roleta-again" class="flex-1 rounded-md border border-[#3a3a33] bg-[#20201d] py-2 text-xs text-[#e6e3db] hover:border-[#c2a85b]">Outra</button>
-             <button id="roleta-plan" class="flex-1 rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110] hover:bg-white">Planejar</button>
-           </div>
+        'Sorteando...',
+        'Girando as opções',
+        `<div id="roulette-stage" class="roulette-slot flex flex-col items-center justify-center rounded-md border border-[#2c2c27] bg-[#141412] px-4 py-6 text-center">
+           <p id="roulette-meal-lbl" class="text-[11px] text-[#8d8980]">Preparando...</p>
+           <p id="roulette-name-lbl" class="mt-1 font-serif text-xl text-[#f2f0ea]">...</p>
          </div>`
       );
-      document.getElementById('roleta-again').onclick = () => openRoulette(onlyLab);
-      document.getElementById('roleta-plan').onclick = () => openPlanModal(pick);
+      let step = 0;
+      const totalSteps = 14;
+      function spinStep() {
+        const nameEl = document.getElementById('roulette-name-lbl');
+        const mealEl = document.getElementById('roulette-meal-lbl');
+        if (!nameEl || !mealEl) return;
+        const item = step < totalSteps ? pool[Math.floor(Math.random() * pool.length)] : pick;
+        const acc = item.isNew ? '#c2a85b' : (MEAL_META[item.meal] ? MEAL_META[item.meal].color : '#739e7a');
+        mealEl.textContent = item.meal;
+        mealEl.style.color = acc;
+        nameEl.textContent = item.name;
+        if (step < totalSteps) {
+          step++;
+          const delay = 50 + step * 16;
+          __rouletteTimer = setTimeout(spinStep, delay);
+        } else {
+          const accent = pick.isNew ? '#c2a85b' : MEAL_META[pick.meal].color;
+          document.getElementById('modal-kicker').textContent = pick.isNew ? 'Sugestão extra' : 'Opção da planilha';
+          document.getElementById('modal-title').textContent = pick.name;
+          document.getElementById('modal-body').innerHTML = `
+            <div class="roulette-land space-y-3">
+              <p class="text-xs" style="color:${accent}">${pick.meal} · <span class="text-[#8d8980]">${pick.profile}</span></p>
+              <ul class="space-y-1 text-xs text-[#d9d5cc]">${pick.ingredients.map(ing => `<li>· ${ing}</li>`).join('')}</ul>
+              <p class="border-t border-[#262622] pt-2.5 text-[11px] text-[#8d8980]">${pick.tip}</p>
+              <div class="flex gap-2 pt-2">
+                <button id="roleta-again" class="flex-1 rounded-md border border-[#3a3a33] bg-[#20201d] py-2 text-xs text-[#e6e3db] hover:border-[#c2a85b]">Girar outra</button>
+                <button id="roleta-plan" class="flex-1 rounded-md bg-[#f2f0ea] py-2 text-xs font-medium text-[#111110] hover:bg-white">Planejar</button>
+              </div>
+            </div>`;
+          document.getElementById('roleta-again').onclick = () => openRoulette(onlyLab);
+          document.getElementById('roleta-plan').onclick = () => openPlanModal(pick);
+        }
+      }
+      spinStep();
     }
 
     // =========================================================================
@@ -2688,11 +2900,38 @@ create policy "delete_own_rides" on bike_rides
       applyTheme(saved);
     }
 
+
+    function launchPastelConfetti() {
+      const colors = ['#dfa07c', '#7eaa87', '#d895a6', '#a896c8', '#7fa7c4', '#f3dc8c'];
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;';
+      document.body.appendChild(wrap);
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        const size = 6 + Math.random() * 5;
+        const left = 15 + Math.random() * 70;
+        const color = colors[i % colors.length];
+        dot.style.cssText = `position:absolute;top:-12px;left:${left}%;width:${size}px;height:${size}px;background:${color};border-radius:${Math.random() > 0.4 ? '9999px' : '2px'};opacity:0.95;`;
+        wrap.appendChild(dot);
+        const drift = (Math.random() - 0.5) * 180;
+        const dur = 1100 + Math.random() * 850;
+        dot.animate([
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${drift}px, ${window.innerHeight * 0.72}px) rotate(${360 + Math.random() * 360}deg)`, opacity: 0 }
+        ], { duration: dur, easing: 'cubic-bezier(0.22, 0.7, 0.35, 1)', fill: 'forwards' });
+      }
+      setTimeout(() => wrap.remove(), 2200);
+    }
+
     function toggleTheme() {
       const isDark = document.documentElement.classList.contains('dark');
       const next = isDark ? 'pastel' : 'dark';
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       applyTheme(next);
+      const ic1 = document.getElementById('theme-toggle-icon');
+      const ic2 = document.getElementById('gate-theme-icon');
+      [ic1, ic2].forEach(ic => { if (ic) { ic.classList.remove('theme-spin'); void ic.offsetWidth; ic.classList.add('theme-spin'); } });
     }
 
     function renderAll() {
@@ -2734,7 +2973,7 @@ create policy "delete_own_rides" on bike_rides
           renderCockpit();
           const wl = document.getElementById('water-liters');
           if (wl) { wl.classList.remove('water-splash'); void wl.offsetWidth; wl.classList.add('water-splash'); }
-          if (state.waterMl === 2500) showToast('Meta de 2,5 L atingida.');
+          if (state.waterMl === 2500) { launchPastelConfetti(); showToast('Meta de 2,5 L atingida!'); }
         });
       });
 
@@ -2860,7 +3099,7 @@ create policy "delete_own_rides" on bike_rides
         } else {
           ride = { id: 'bike_' + Date.now(), date, duration, distanceKm, notes };
           state.bikeRides.push(ride);
-          showToast('Pedal registrado.');
+          launchPastelConfetti(); showToast('Pedal registrado!');
         }
         saveState();
         resetBikeForm();
