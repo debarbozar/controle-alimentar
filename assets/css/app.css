@@ -1,0 +1,618 @@
+    :root {
+      --bg: #111110;
+      --panel: #181816;
+      --panel-2: #20201d;
+      --line: #2c2c27;
+      --cream: #f2f0ea;
+      --muted: #9c988f;
+      --c-cafe: #d97745;
+      --c-almoco: #739e7a;
+      --c-sobremesa: #c47b8c;
+      --c-lanche: #9f8bb5;
+      --c-jantar: #6c96b2;
+      --c-lab: #c2a85b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .card-soft {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+
+    .nav-scroll::-webkit-scrollbar { height: 0; width: 0; }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #151513; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #363630; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #4a4a42; }
+
+    .nav-btn {
+      border-bottom: 2px solid transparent;
+      color: #9c988f;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover { color: #e8e5dd; }
+    .tab-active {
+      color: #f2f0ea !important;
+      border-bottom-color: #f2f0ea !important;
+    }
+
+    .pill-active {
+      background: #f2f0ea !important;
+      color: #111110 !important;
+      border-color: #f2f0ea !important;
+    }
+
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Soft Pastel Light Mode (Default) */
+    html.theme-pastel {
+      --bg: #faf6f0;
+      --panel: #fffdf9;
+      --panel-2: #f4eee4;
+      --line: #e5dccf;
+      --cream: #2f2a24;
+      --muted: #766d62;
+      --c-cafe: #dfa07c;
+      --c-almoco: #7eaa87;
+      --c-sobremesa: #d895a6;
+      --c-lanche: #a896c8;
+      --c-jantar: #7fa7c4;
+      --c-lab: #d4b86a;
+    }
+
+    html.theme-pastel body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(223, 160, 124, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(168, 150, 200, 0.14), transparent 36%),
+        radial-gradient(circle at 80% 85%, rgba(126, 170, 135, 0.13), transparent 38%),
+        var(--bg);
+      color: var(--cream);
+    }
+
+    html.theme-pastel .card {
+      background: rgba(255, 253, 249, 0.94);
+      border-color: #e5dccf;
+      box-shadow: 0 2px 10px rgba(72, 58, 42, 0.045);
+    }
+    html.theme-pastel .card-soft {
+      background: linear-gradient(135deg, #f7f1e7 0%, #f1f5f0 100%);
+      border-color: #e4dbcd;
+    }
+
+    /* Pastel remaps for inline utility colors */
+    html.theme-pastel header,
+    html.theme-pastel .bg-\[\#111110\]\/95 { background-color: rgba(250, 246, 240, 0.94) !important; }
+    html.theme-pastel .bg-\[\#111110\] { background-color: #faf6f0 !important; }
+    html.theme-pastel #auth-gate {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(223, 160, 124, 0.22), transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(168, 150, 200, 0.20), transparent 38%),
+        radial-gradient(circle at 75% 86%, rgba(126, 170, 135, 0.18), transparent 40%),
+        #faf6f0 !important;
+    }
+    html.theme-pastel .bg-\[\#181816\] { background-color: #fffdf9 !important; }
+    html.theme-pastel .bg-\[\#141412\] { background-color: #fcfaf5 !important; }
+    html.theme-pastel .bg-\[\#151513\] { background-color: #f5efe6 !important; }
+    html.theme-pastel .bg-\[\#1a1a17\],
+    html.theme-pastel .bg-\[\#1b1b18\] { background-color: #f3ece2 !important; }
+    html.theme-pastel .bg-\[\#1d1d1a\],
+    html.theme-pastel .bg-\[\#20201d\] { background-color: #f6f0e7 !important; }
+    html.theme-pastel .bg-\[\#242420\],
+    html.theme-pastel .bg-\[\#262622\] { background-color: #e8dfd2 !important; }
+    html.theme-pastel .bg-\[\#1a221b\] { background-color: #e9f3ea !important; }
+    html.theme-pastel .bg-\[\#f2f0ea\] { background-color: #3a342e !important; color: #fffdf9 !important; }
+    html.theme-pastel .bg-\[\#f2f0ea\]:hover { background-color: #2b2621 !important; }
+    html.theme-pastel .hover\:bg-\[\#1a1a17\]:hover { background-color: #f5efe6 !important; }
+    html.theme-pastel .hover\:bg-white:hover { background-color: #2f2a24 !important; }
+
+    html.theme-pastel .text-\[\#f2f0ea\],
+    html.theme-pastel .text-\[\#e8e5dd\],
+    html.theme-pastel .text-\[\#e6e3db\] { color: #2f2a24 !important; }
+    html.theme-pastel .text-\[\#d9d5cc\],
+    html.theme-pastel .text-\[\#c9c5bc\] { color: #4d463e !important; }
+    html.theme-pastel .text-\[\#a8a49b\],
+    html.theme-pastel .text-\[\#a09c93\],
+    html.theme-pastel .text-\[\#9c988f\] { color: #6c6358 !important; }
+    html.theme-pastel .text-\[\#8d8980\],
+    html.theme-pastel .text-\[\#78746c\],
+    html.theme-pastel .text-\[\#6f6c64\] { color: #8c8276 !important; }
+    html.theme-pastel .text-\[\#111110\] { color: #fffdf9 !important; }
+    html.theme-pastel .hover\:text-white:hover,
+    html.theme-pastel .hover\:text-\[\#f2f0ea\]:hover { color: #2f2a24 !important; }
+
+    html.theme-pastel .text-\[\#739e7a\] { color: #54835c !important; }
+    html.theme-pastel .text-\[\#d97745\] { color: #c46b3e !important; }
+    html.theme-pastel .text-\[\#c47b8c\] { color: #b56175 !important; }
+    html.theme-pastel .text-\[\#c2a85b\] { color: #9c8233 !important; }
+    html.theme-pastel .text-\[\#9f8bb5\] { color: #7e6799 !important; }
+    html.theme-pastel .text-\[\#6c96b2\] { color: #4d7b99 !important; }
+    html.theme-pastel .text-\[\#9dc4a3\] { color: #3c6c45 !important; }
+
+    html.theme-pastel .border-\[\#232320\],
+    html.theme-pastel .border-\[\#262622\],
+    html.theme-pastel .border-\[\#2c2c27\],
+    html.theme-pastel .divide-\[\#232320\] > :not([hidden]) ~ :not([hidden]),
+    html.theme-pastel .divide-\[\#262622\] > :not([hidden]) ~ :not([hidden]) { border-color: #e6ddd0 !important; }
+    html.theme-pastel .border-\[\#3a3a33\] { border-color: #d6cbba !important; }
+    html.theme-pastel .border-\[\#2f3d31\] { border-color: #c5dcc8 !important; }
+    html.theme-pastel .placeholder-\[\#6f6c64\]::placeholder { color: #9b9185 !important; }
+
+    html.theme-pastel .nav-btn { color: #766d62; }
+    html.theme-pastel .nav-btn:hover { color: #2f2a24; }
+    html.theme-pastel .tab-active {
+      color: #2f2a24 !important;
+      border-bottom-color: #6b9673 !important;
+    }
+    html.theme-pastel .pill-active {
+      background: #3a342e !important;
+      color: #fffdf9 !important;
+      border-color: #3a342e !important;
+    }
+    html.theme-pastel .custom-scroll::-webkit-scrollbar-track { background: #f2ece3; }
+    html.theme-pastel .custom-scroll::-webkit-scrollbar-thumb { background: #d5c9b8; }
+    html.theme-pastel .bike-track { border-bottom-color: #d9cebe; }
+    html.theme-pastel .bike-road-dashes {
+      background-image: repeating-linear-gradient(90deg, #cbbfad 0 12px, transparent 12px 26px);
+    }
+
+    /* Bike SVG theme-aware strokes */
+    .bike-svg-frame { stroke: #f2f0ea; }
+    .bike-svg-wheel { stroke: #c9c5bc; }
+    .bike-svg-spoke { stroke: #5f5d55; }
+    .bike-svg-accent { stroke: #739e7a; }
+    .bike-svg-hub { fill: #739e7a; }
+    .bike-svg-pedal { stroke: #c2a85b; }
+    html.theme-pastel .bike-svg-frame { stroke: #3a342e; }
+    html.theme-pastel .bike-svg-wheel { stroke: #6b6359; }
+    html.theme-pastel .bike-svg-spoke { stroke: #b8ad9f; }
+    html.theme-pastel .bike-svg-accent { stroke: #6b9673; }
+    html.theme-pastel .bike-svg-hub { fill: #6b9673; }
+    html.theme-pastel .bike-svg-pedal { stroke: #c29d43; }
+
+    /* Extra subtle micro-animations */
+    .water-drop-anim {
+      animation: dropFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes dropFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    #water-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    #water-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+      transform: translateX(-100%);
+      animation: waterShimmer 3.2s ease-in-out infinite;
+    }
+    @keyframes waterShimmer {
+      0% { transform: translateX(-100%); }
+      55%, 100% { transform: translateX(120%); }
+    }
+    .water-splash { animation: waterPop 0.35s ease-out; }
+    @keyframes waterPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.045); }
+      100% { transform: scale(1); }
+    }
+    .shuffle-hover:hover svg { animation: wiggleIcon 0.45s ease-in-out; }
+    @keyframes wiggleIcon {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-14deg); }
+      75% { transform: rotate(12deg); }
+    }
+    .check-pop { animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .water-drop-anim, #water-bar::after, .water-splash, .check-pop { animation: none !important; }
+    }
+
+    /* Animated editorial bicycle along progress track */
+    .bike-track {
+      position: relative;
+      height: 52px;
+      border-bottom: 1px solid #2c2c27;
+      overflow: hidden;
+    }
+    .bike-road-dashes {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 1px;
+      background-image: repeating-linear-gradient(90deg, #3a3a33 0 12px, transparent 12px 26px);
+      background-size: 26px 1px;
+      animation: bikeRoadMove 1.1s linear infinite;
+    }
+    .bike-rider-pos {
+      position: absolute;
+      bottom: 5px;
+      transform: translateX(-50%);
+      transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: left;
+    }
+    .bike-bob {
+      animation: bikeBob 0.55s ease-in-out infinite alternate;
+    }
+    .bike-wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bikeSpin 1.35s linear infinite;
+    }
+    .bike-crank {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bikeSpin 1.35s linear infinite;
+    }
+    .bike-stage.is-sprint .bike-road-dashes { animation-duration: 0.35s; }
+    .bike-stage.is-sprint .bike-wheel,
+    .bike-stage.is-sprint .bike-crank { animation-duration: 0.42s; }
+    .bike-stage.is-sprint .bike-bob { animation-duration: 0.22s; }
+    .bike-stage.is-paused .bike-road-dashes,
+    .bike-stage.is-paused .bike-wheel,
+    .bike-stage.is-paused .bike-crank,
+    .bike-stage.is-paused .bike-bob { animation-play-state: paused; }
+    @keyframes bikeSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes bikeRoadMove {
+      from { background-position-x: 0; }
+      to { background-position-x: -26px; }
+    }
+    @keyframes bikeBob {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-1.5px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bike-road-dashes, .bike-wheel, .bike-crank, .bike-bob { animation: none !important; }
+    }
+
+    /* Smooth typography & extra micro-animations */
+    body {
+      font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif { letter-spacing: -0.02em; }
+    .card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+    }
+    html.theme-pastel .card:hover {
+      box-shadow: 0 8px 22px rgba(72, 58, 42, 0.08);
+      border-color: #d6c8b6;
+    }
+    html.dark .card:hover {
+      border-color: #3f3e38;
+    }
+
+    /* Staggered soft entrance when switching tabs */
+    .tab-panel:not(.hidden) > * {
+      animation: panelRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .tab-panel:not(.hidden) > *:nth-child(2) { animation-delay: 0.05s; }
+    .tab-panel:not(.hidden) > *:nth-child(3) { animation-delay: 0.1s; }
+    .tab-panel:not(.hidden) > *:nth-child(4) { animation-delay: 0.15s; }
+    @keyframes panelRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tactile button press & subtle glow */
+    button {
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* Soft breathing indicator on nav active underline */
+    .nav-btn.tab-active {
+      position: relative;
+    }
+
+    /* Water cups smooth fill bounce */
+    #water-cups button {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+    }
+    #water-cups button:hover {
+      transform: scaleY(1.35);
+    }
+
+    /* Toast spring entrance */
+    #toast {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    /* Login card gentle float-in */
+    #auth-gate > div {
+      animation: panelRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel:not(.hidden) > *, #auth-gate > div, .card:hover, button:active {
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+
+    /* Cute floating fruits with faces on login gate */
+    .login-fruit {
+      position: absolute;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 8px 18px rgba(72, 58, 42, 0.10));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      z-index: 1;
+    }
+    html.dark .login-fruit {
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.38));
+      opacity: 0.9;
+    }
+    .login-fruit:hover {
+      filter: drop-shadow(0 12px 24px rgba(72, 58, 42, 0.18));
+    }
+    .fruit-float-1 { animation: fruitFloatA 4.6s ease-in-out infinite; }
+    .fruit-float-2 { animation: fruitFloatB 5.2s ease-in-out infinite; }
+    .fruit-float-3 { animation: fruitFloatC 4.9s ease-in-out infinite; }
+    .fruit-float-4 { animation: fruitFloatA 5.6s ease-in-out infinite reverse; }
+    .fruit-float-5 { animation: fruitFloatB 4.4s ease-in-out infinite reverse; }
+    .fruit-float-6 { animation: fruitFloatC 5.9s ease-in-out infinite; }
+
+    .fruit-hop {
+      animation: fruitHop 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    @keyframes fruitFloatA {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-14px) rotate(5deg); }
+    }
+    @keyframes fruitFloatB {
+      0%, 100% { transform: translateY(0px) rotate(5deg); }
+      50% { transform: translateY(-16px) rotate(-6deg); }
+    }
+    @keyframes fruitFloatC {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-11px) rotate(7deg); }
+    }
+    @keyframes fruitHop {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      30% { transform: translateY(-22px) scale(1.12) rotate(-8deg); }
+      65% { transform: translateY(-4px) scale(0.96) rotate(6deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    .login-fruit-blink {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: fruitBlink 4.2s infinite;
+    }
+    @keyframes fruitBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+    #auth-gate > .login-card-wrap {
+      position: relative;
+      z-index: 10;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .login-fruit, .login-fruit-blink { animation: none !important; }
+    }
+
+    /* Smooth color transition on theme toggle + icon spin */
+    html, body, .card, header, input, select {
+      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.2s ease;
+    }
+    .theme-spin {
+      animation: themeSpin 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes themeSpin {
+      0% { transform: rotate(-90deg) scale(0.75); opacity: 0.5; }
+      100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    /* Animated water cup wave + bubbles */
+    .water-cup-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, rgba(125, 178, 207, 0.85) 0%, rgba(92, 146, 178, 0.96) 100%);
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .water-wave-crest {
+      position: absolute;
+      left: -50%;
+      top: -6px;
+      width: 200%;
+      height: 10px;
+      background: radial-gradient(circle at 12px 10px, transparent 6px, rgba(154, 202, 226, 0.72) 6.5px);
+      background-size: 24px 10px;
+      animation: waveSlide 2.6s linear infinite;
+    }
+    @keyframes waveSlide {
+      from { transform: translateX(0); }
+      to { transform: translateX(24px); }
+    }
+    .water-bubble {
+      position: absolute;
+      bottom: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.55);
+      animation: bubbleRise 2.4s ease-in infinite;
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(-48px) scale(1.1); opacity: 0; }
+    }
+
+    /* Animated strikethrough for checked meals & supplements */
+    .strike-anim {
+      position: relative;
+      display: inline-block;
+    }
+    .strike-anim::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      height: 1.5px;
+      background: currentColor;
+      opacity: 0.55;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .strike-anim.is-done::after {
+      transform: scaleX(1);
+    }
+
+    /* Bike parallax scenery (clouds + soft hills + waving flag) */
+    .bike-track {
+      height: 78px !important;
+    }
+    .bike-cloud {
+      position: absolute;
+      opacity: 0.6;
+      animation: cloudDrift 14s linear infinite;
+    }
+    .bike-cloud-2 {
+      animation-duration: 19s;
+      animation-delay: -6s;
+      opacity: 0.45;
+    }
+    @keyframes cloudDrift {
+      from { transform: translateX(460px); }
+      to { transform: translateX(-90px); }
+    }
+    .bike-hills {
+      position: absolute;
+      left: 0;
+      bottom: 5px;
+      width: 200%;
+      height: 30px;
+      opacity: 0.35;
+      background-repeat: repeat-x;
+      background-size: 220px 30px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='30' viewBox='0 0 220 30'%3E%3Cpath d='M0 30 Q35 6 70 30 Q120 0 170 30 Q195 14 220 30 Z' fill='%237eaa87'/%3E%3C/svg%3E");
+      animation: hillsDrift 9s linear infinite;
+    }
+    html.dark .bike-hills {
+      opacity: 0.22;
+    }
+    @keyframes hillsDrift {
+      from { transform: translateX(0); }
+      to { transform: translateX(-220px); }
+    }
+    .bike-flag-wave {
+      transform-origin: 2px 4px;
+      animation: flagWave 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes flagWave {
+      from { transform: skewY(-6deg) scaleX(0.95); }
+      to { transform: skewY(8deg) scaleX(1.04); }
+    }
+    .bike-stage.is-sprint .bike-hills { animation-duration: 2.6s; }
+    .bike-stage.is-sprint .bike-cloud { animation-duration: 4.5s; }
+    .bike-stage.is-paused .bike-hills,
+    .bike-stage.is-paused .bike-cloud,
+    .bike-stage.is-paused .bike-flag-wave { animation-play-state: paused; }
+
+    /* Roulette spinning card highlight */
+    .roulette-slot {
+      min-height: 76px;
+      transition: transform 0.08s ease;
+    }
+    .roulette-land {
+      animation: checkPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .water-wave-crest, .water-bubble, .bike-cloud, .bike-hills, .bike-flag-wave, .theme-spin {
+        animation: none !important;
+      }
+    }
+
+    /* Mobile browser ergonomics */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      main {
+        padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important;
+      }
+      .mobile-sheet {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        border-top-left-radius: 1rem !important;
+        border-top-right-radius: 1rem !important;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important;
+        animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      #shopping-sectors-grid label,
+      #shopping-sectors-grid button {
+        min-height: 44px;
+      }
+      #cockpit-meals-list button,
+      #supplements-list button {
+        min-height: 50px;
+      }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.8; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    #mobile-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .mnav-btn.is-active {
+      color: #739e7a !important;
+    }
+    html.theme-pastel .mnav-btn.is-active {
+      color: #4f7e57 !important;
+    }
+    .mnav-btn.is-active .mnav-dot {
+      opacity: 1;
+    }
+    html.theme-pastel #mobile-bottom-nav {
+      background-color: rgba(255, 253, 249, 0.96) !important;
+      border-top-color: #e5dccf !important;
+    }
+    /* Soft breathing dot for sync indicator */
+    .sync-pulse {
+      animation: syncPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }

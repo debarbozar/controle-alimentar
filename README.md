@@ -6,6 +6,13 @@ Backend REST em **FastAPI + SQLite** separado do frontend estático (**HTML/CSS/
 
 ```
 diario-alimentar/
+├── index.html               # Interface completa
+├── assets/
+│   ├── css/app.css           # Estilos da interface completa
+│   └── js/
+│       ├── app.js            # Interações e renderização
+│       ├── supabase.config.js
+│       └── tailwind.config.js
 ├── backend/
 │   ├── app/
 │   │   ├── main.py          # App FastAPI + CORS
@@ -24,6 +31,8 @@ diario-alimentar/
 │   └── Dockerfile
 └── docker-compose.yml
 ```
+
+`index.html` agora contém apenas a estrutura da página e carrega seus estilos e scripts de `assets/`. A interface da raiz preserva o armazenamento local e a sincronização opcional com Supabase; a aplicação Docker em `frontend/` usa a API FastAPI com SQLite.
 
 ## Subir com Docker (recomendado)
 
