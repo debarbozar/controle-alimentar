@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diário Alimentar — Débora Barboza</title>
+  <title>Diário Alimentar — Débora Barbosa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -994,6 +994,24 @@
         </div>
       </div>
 
+
+
+          <!-- Insights estilo Garmin (baseado nos seus registros reais) -->
+          <div class="card rounded-lg p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#739e7a]/15 text-[#739e7a]">
+                  <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+                </span>
+                <div>
+                  <h3 class="font-serif text-lg font-normal leading-tight text-[#f2f0ea]">Insights</h3>
+                  <p class="text-[10px] text-[#8d8980]">Análise automática dos seus últimos registros</p>
+                </div>
+              </div>
+              <span id="insights-score-pill" class="tabular rounded-full border border-[#2c2c27] bg-[#151513] px-2.5 py-1 font-mono text-[10px] text-[#739e7a]">—</span>
+            </div>
+            <div id="insights-list" class="mt-3.5 space-y-2"></div>
+          </div>
 
           <!-- Cantinho da Jacada (sem culpa!) -->
           <div class="card rounded-lg p-5">
@@ -2047,6 +2065,7 @@
       document.getElementById('stat-water-days').textContent = `${waterDays}/7`;
       document.getElementById('stat-planned-meals').textContent = `${plannedMeals}/35`;
       document.getElementById('stat-to-buy').textContent = String(toBuy);
+      if (typeof renderInsights === 'function') renderInsights();
     }
 
     // =========================================================================
@@ -3127,8 +3146,161 @@ create policy "delete_own_rides" on bike_rides
           state.offPlanLogs = state.offPlanLogs.filter(x => x.id !== btn.dataset.delJacada);
           saveState();
           renderJacada();
+          renderInsights();
         });
       });
+    }
+
+
+    // =========================================================================
+    // INSIGHTS ESTILO GARMIN (ÁGUA, REFEIÇÕES, BIKE E EQUILÍBRIO)
+    // =========================================================================
+    function computeInsights() {
+      const items = [];
+      const hour = new Date().getHours();
+      const waterMl = Math.max(0, Number(state.waterMl) || 0);
+      const mealsDoneCount = MEAL_ORDER.filter(m => state.mealsDone && state.mealsDone[m]).length;
+      const suppsDoneCount = SUPPLEMENTS.filter(s => state.suppsDone && state.suppsDone[s.id]).length;
+
+      const histKeys = Object.keys(state.history || {}).sort().slice(-7);
+      let waterSum = 0;
+      const mealMisses = {};
+      histKeys.forEach(k => {
+        const rec = state.history[k] || {};
+        waterSum += Number(rec.waterMl) || 0;
+        const md = rec.mealsDone || {};
+        MEAL_ORDER.forEach(m => {
+          if (!md[m]) mealMisses[m] = (mealMisses[m] || 0) + 1;
+        });
+      });
+
+      const expectedWater = hour <= 8 ? 250 : Math.min(2500, Math.round(((hour - 7) / 13) * 2500));
+      if (waterMl >= 2500) {
+        items.push({
+          color: '#739e7a',
+          title: 'Hidratação batida',
+          text: `Você já chegou em ${(waterMl / 1000).toFixed(1).replace('.', ',')} L hoje. Ótima constância para recuperação e saciedade.`
+        });
+      } else if (hour >= 14 && waterMl < expectedWater - 400) {
+        const diff = Math.max(250, Math.round((expectedWater - waterMl) / 250) * 250);
+        items.push({
+          color: '#6c96b2',
+          title: 'Água um pouco abaixo do ritmo',
+          text: `Pelo horário (${hour}h), um copo de ${diff} ml já te deixa alinhada com a meta de 2,5 L.`
+        });
+      } else {
+        items.push({
+          color: '#6c96b2',
+          title: 'Água no caminho certo',
+          text: `Faltam ${(2500 - waterMl).toLocaleString('pt-BR')} ml para fechar a meta de hoje${histKeys.length > 1 ? ` (média recente: ${((waterSum / histKeys.length) / 1000).toFixed(1).replace('.', ',')} L/dia)` : ''}.`
+        });
+      }
+
+      if (mealsDoneCount === 5) {
+        items.push({
+          color: '#739e7a',
+          title: 'Plano alimentar completo',
+          text: '5/5 refeições registradas hoje — consistência assim vale mais que perfeição.'
+        });
+      } else if (hour >= 17 && mealsDoneCount <= 2) {
+        items.push({
+          color: '#d97745',
+          title: 'Poucas refeições marcadas hoje',
+          text: `Só ${mealsDoneCount}/5 até agora. Se comeu fora do app, vale marcar; se comeu pouco, priorize proteína e fruta no jantar sem pular refeição.`
+        });
+      } else if (histKeys.length >= 3) {
+        const topMiss = Object.entries(mealMisses).sort((a, b) => b[1] - a[1])[0];
+        if (topMiss && topMiss[1] >= 2) {
+          items.push({
+            color: '#d97745',
+            title: `Atenção ao ${topMiss[0].split(' (')[0]}`,
+            text: `Foi a refeição menos marcada nos últimos ${histKeys.length} dias (${topMiss[1]}x). Deixar algo pré-pronto ajuda a manter o ritmo.`
+          });
+        }
+      } else {
+        items.push({
+          color: '#739e7a',
+          title: 'Dia em andamento',
+          text: `${mealsDoneCount}/5 refeições concluídas hoje e ${suppsDoneCount}/${SUPPLEMENTS.length} itens da rotina diária.`
+        });
+      }
+
+      const rides = [...(Array.isArray(state.bikeRides) ? state.bikeRides : [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (rides.length > 0) {
+        const last = rides[rides.length - 1];
+        const lastDt = new Date(String(last.date) + 'T12:00:00');
+        const diffDays = Math.max(0, Math.floor((Date.now() - lastDt.getTime()) / (1000 * 60 * 60 * 24)));
+        const st = computeBikeStats();
+        if (diffDays >= 5) {
+          items.push({
+            color: '#c2a85b',
+            title: 'Hora de girar a bike?',
+            text: `Seu último pedal registrado foi há ${diffDays} dias (${formatDateBr(last.date)}). Mesmo um giro curto de 20 min soma na meta de ${(st.goalKm).toLocaleString('pt-BR')} km.`
+          });
+        } else {
+          items.push({
+            color: '#739e7a',
+            title: 'Bike em movimento',
+            text: `Último treino em ${formatDateBr(last.date)} (${Number(last.distanceKm).toFixed(2).replace('.', ',')} km). Sua média geral está em ${st.avgSpeed.toFixed(1).replace('.', ',')} km/h.`
+          });
+        }
+      } else {
+        items.push({
+          color: '#c2a85b',
+          title: 'Comece a somar km',
+          text: 'Registre seu primeiro pedal na aba Bike para destravar médias e ritmo.'
+        });
+      }
+
+      const jacadas = Array.isArray(state.offPlanLogs) ? state.offPlanLogs : [];
+      const sevenAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const recentJac = jacadas.filter(j => (j.ts || 0) >= sevenAgo);
+      if (recentJac.length === 0 && jacadas.length > 0) {
+        items.push({
+          color: '#9f8bb5',
+          title: 'Semana bem equilibrada',
+          text: 'Nenhuma jacada registrada nos últimos 7 dias — ótimo ritmo sem radicalismo.'
+        });
+      } else if (recentJac.length >= 3) {
+        const counts = {};
+        recentJac.forEach(j => { counts[j.tag] = (counts[j.tag] || 0) + 1; });
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        items.push({
+          color: '#c47b8c',
+          title: `${recentJac.length} momentos livres na semana`,
+          text: `O mais comum foi ${top[0]}. Sem culpa nem jejum para compensar — só volte para o plano normal na próxima refeição.`
+        });
+      } else if (recentJac.length > 0) {
+        items.push({
+          color: '#9f8bb5',
+          title: 'Equilíbrio em dia',
+          text: `${recentJac.length} momento(s) livre(s) registrado(s) na semana — cabe super bem na rotina constante.`
+        });
+      }
+
+      const waterScore = Math.min(40, Math.round((waterMl / 2500) * 40));
+      const mealScore = Math.round((mealsDoneCount / 5) * 45);
+      const suppScore = SUPPLEMENTS.length ? Math.round((suppsDoneCount / SUPPLEMENTS.length) * 15) : 15;
+      const score = waterScore + mealScore + suppScore;
+
+      return { score, items: items.slice(0, 4) };
+    }
+
+    function renderInsights() {
+      const listEl = document.getElementById('insights-list');
+      const pillEl = document.getElementById('insights-score-pill');
+      if (!listEl || !pillEl) return;
+      const { score, items } = computeInsights();
+      pillEl.textContent = `Ritmo ${score}/100`;
+      pillEl.style.color = score >= 75 ? '#739e7a' : score >= 45 ? '#c2a85b' : '#c47b8c';
+      listEl.innerHTML = items.map(it => `
+        <div class="flex items-start gap-2.5 rounded-md border border-[#262622] bg-[#151513] px-3 py-2.5">
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" style="background:${it.color}"></span>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-[#f2f0ea]">${escapeHtml(it.title)}</p>
+            <p class="mt-0.5 text-[11px] leading-relaxed text-[#a8a49b]">${escapeHtml(it.text)}</p>
+          </div>
+        </div>`).join('');
     }
 
     function renderAll() {
@@ -3141,6 +3313,7 @@ create policy "delete_own_rides" on bike_rides
       renderHistorico();
       renderBike();
       renderJacada();
+      renderInsights();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3588,6 +3761,7 @@ create policy "delete_own_rides" on bike_rides
         noteInp.value = '';
         saveState();
         renderJacada();
+        renderInsights();
         showToast(JACADA_REPLIES[Math.floor(Math.random() * JACADA_REPLIES.length)]);
       });
 
